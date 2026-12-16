@@ -1,9 +1,3 @@
-First self-updating release.
+Small fix.
 
-- Tabs for files and terminals (PowerShell, cmd, WSL)
-- Find and replace
-- Text size keys (Ctrl = / Ctrl −) and buttons
-- Themes sorted into groups
-- Text-only mode for any theme (Ctrl Alt T)
-- A shortcut for every command (F1 lists them)
-- Automatic updates
+- The Text only switch no longer squashes and glitches next to its long label
