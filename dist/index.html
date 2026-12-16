@@ -44,9 +44,16 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .logo{width:28px;height:28px}
 .reading #ed{caret-color:transparent}
 #bar .step{min-width:30px;padding:0 4px}
+#bar .az{font:600 15px var(--ui);min-width:26px;letter-spacing:-.02em}#bar .az small{font-size:.8em;margin-left:1px}#bBigger{font-size:19px}
+#tgroups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#tgroups button{min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink)}
+#tgroups button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.sw i{font:italic 11px var(--ui);opacity:.7;position:absolute;right:9px;top:8px}.sw{position:relative}
 @media(max-width:600px){#bar .step{display:none}#bar button{padding:0 8px}}
 #themes h3{font:600 14px var(--ui);margin:16px 2px 2px;color:var(--ink)}#themes h3:first-child{margin-top:2px}
 #themes .gd{font-size:13px;color:var(--muted);margin:0 2px 8px}
+#mMsg{white-space:pre-line}
+#kq{width:100%;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 6px}
+#keyList h3{font:600 13px var(--ui);color:var(--muted);margin:14px 2px 6px}#keyList .keys{grid-template-columns:minmax(130px,auto) 1fr;color:var(--ink)}#keyList .keys span{color:var(--ink);opacity:.85}#keyList kbd{justify-self:start;align-self:start;white-space:nowrap}
 .imm #bar,.imm #foot,.imm #goal{opacity:0!important;pointer-events:none}.imm #reveal{display:block}
 #foot{bottom:0;justify-content:space-between;padding:8px max(18px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
   color:var(--muted);font-size:13px;background:linear-gradient(transparent,var(--bg) 45%);font-variant-numeric:tabular-nums}
@@ -491,17 +498,18 @@ body.termon #terms{display:block}
 <body>
 <div id="reveal" aria-hidden="true"></div>
 <header id="bar">
-  <button id="bDocs" aria-label="sus — your documents" title="Documents"><svg class="logo" viewBox="0 0 24 24"><defs><mask id="lgm"><rect width="24" height="24" fill="#fff"/><path d="M12 10.6V16.4" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></mask></defs><g mask="url(#lgm)" fill="currentColor" stroke="none"><path d="M12 9.3C9 7.3 5.5 6.3 2 6.3L3.5 17.3Q7.5 14.8 12 18.3Q16.5 14.8 20.5 17.3L22 6.3C18.5 6.3 15 7.3 12 9.3Z"/><path d="M9.9 9.8L10.3 5.3L12 7.9L13.7 5.3L14.1 9.8Z"/></g></svg></button>
-  <input id="title" hidden><div id="tabs" role="tablist" aria-label="Open files and terminals"></div><button id="bAdd" aria-label="New tab" title="New file, open, or terminal">+</button>
+  <button id="bDocs" aria-label="sus menu" title="Menu (Ctrl+Alt+O)"><svg class="logo" viewBox="0 0 24 24"><defs><mask id="lgm"><rect width="24" height="24" fill="#fff"/><path d="M12 10.6V16.4" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></mask></defs><g mask="url(#lgm)" fill="currentColor" stroke="none"><path d="M12 9.3C9 7.3 5.5 6.3 2 6.3L3.5 17.3Q7.5 14.8 12 18.3Q16.5 14.8 20.5 17.3L22 6.3C18.5 6.3 15 7.3 12 9.3Z"/><path d="M9.9 9.8L10.3 5.3L12 7.9L13.7 5.3L14.1 9.8Z"/></g></svg></button>
+  <input id="title" hidden><div id="tabs" role="tablist" aria-label="Open files and terminals"></div><button id="bAdd" aria-label="New tab" title="New file (Ctrl+N), open (Ctrl+O), terminal (Ctrl+`)">+</button>
     <button id="bRead" aria-label="Read it back" title="Read it back (Ctrl+Alt+R)"><svg viewBox="0 0 24 24"><path id="readIcon" d="M8 5.5v13l10-6.5z"/></svg></button>
   <button id="bMic" aria-label="Dictate" title="Dictate (Ctrl+Alt+D)" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
   <button id="bRev" aria-label="Revise" aria-pressed="false" title="Revise (Ctrl+Alt+E)"><svg viewBox="0 0 24 24"><path d="M4 7h9M4 12h6M4 17h5"/><circle cx="16.5" cy="13.5" r="3.5"/><path d="M19 16l2.5 2.5"/></svg></button>
   <button id="bAlign" aria-label="Paragraph alignment" title="Alignment (Ctrl+Alt+A)"><svg viewBox="0 0 24 24"><path id="alignIcon" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+  <button id="bSmaller" class="step az" aria-label="Smaller text" title="Smaller text (Ctrl+−)">A<small>−</small></button><button id="bBigger" class="step az" aria-label="Bigger text" title="Bigger text (Ctrl+=)">A<small>+</small></button>
   <button id="bPrev" class="step" aria-label="Previous theme" title="Previous theme (Ctrl+Alt+←)"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
-  <button id="bTheme" aria-label="Appearance" title="Appearance (Ctrl+/)">Aa</button>
+  <button id="bTheme" aria-label="Appearance" title="Appearance (Ctrl+,)">Aa</button>
   <button id="bNext" class="step" aria-label="Next theme" title="Next theme (Ctrl+Alt+→)"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
-  <button id="bExport" aria-label="Export" title="Export"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>&nbsp;Export</span></button>
-  <button id="bFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bExport" aria-label="Export" title="Export (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>&nbsp;Export</span></button>
+  <button id="bFull" aria-label="Full screen" title="Full screen (F11)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 
 <div id="eds"><textarea id="ed" class="ed" placeholder="Start writing." aria-label="Your writing" spellcheck="true"></textarea><textarea id="termEd" class="ed" tabindex="-1" aria-hidden="true" readonly></textarea></div>
@@ -516,6 +524,8 @@ body.termon #terms{display:block}
   <h2>In this document</h2>
   <div id="outline"></div>
   <div class="dbtns"><button class="btn new" id="dNew">New file</button><button class="btn" id="dOpen">Open…</button><button class="btn" id="dTerm">Terminal</button></div>
+  <button class="btn" id="dKeys">Keyboard shortcuts<small>F1</small></button>
+  <button class="btn" id="dUpd">Check for updates<small id="verNote">Ctrl+Shift+U</small></button>
   <h2>Open tabs</h2>
   <ul id="list"></ul>
   <h2>Recent files</h2>
@@ -524,9 +534,11 @@ body.termon #terms{display:block}
 
 <section id="pTheme" class="pop" aria-label="Appearance">
   <h2>Theme</h2>
+  <div id="tgroups" role="tablist" aria-label="Theme groups"></div>
   <div id="themes"></div>
+  <div class="row"><span id="lPlain">Text only <small class="note" id="plainNote" style="display:block;margin:2px 0 0">Just this theme’s lettering and background. Ctrl+Alt+T</small></span><button class="tg" id="tPlain" aria-labelledby="lPlain"></button></div>
   <h2>Page</h2>
-  <div class="row"><label for="rSize">Text size</label><input id="rSize" type="range" min="15" max="48" step="1"></div>
+  <div class="row"><label for="rSize">Text size</label><input id="rSize" type="range" min="12" max="64" step="1"></div>
   <div class="row"><label for="rM">Line length</label><input id="rM" type="range" min="44" max="90" step="2"></div>
   <div class="row"><span>Alignment</span><div class="seg sm" id="aSeg"><button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button><button data-a="justify">Justify</button></div></div>
   <div class="row"><label for="rLh">Line spacing</label><input id="rLh" type="range" min="1.4" max="2.1" step="0.05"></div>
@@ -547,30 +559,14 @@ body.termon #terms{display:block}
   <div class="row"><span id="lSnd">Key sounds</span><button class="tg" id="tSnd" aria-labelledby="lSnd"></button></div>
   <div class="row" id="ambRow"><span id="lAmb">Ambience</span><button class="tg" id="tAmb" aria-labelledby="lAmb"></button></div>
   <h2>Shortcuts</h2>
-  <div class="keys">
-    <kbd>Ctrl N / O / S</kbd><span>New, open, save (Ctrl Shift S: save as)</span>
-    <kbd>Ctrl W</kbd><span>Close tab (Ctrl Shift W in a terminal)</span>
-    <kbd>Ctrl Tab</kbd><span>Next tab (Ctrl 1–9 jumps to a tab)</span>
-    <kbd>Ctrl `</kbd><span>New terminal</span>
-    <kbd>Ctrl F / H</kbd><span>Find, find and replace</span>
-    <kbd>Esc</kbd><span>Show or hide controls (in files)</span>
-    <kbd>Ctrl S</kbd><span>Save now</span>
-    <kbd>Ctrl Shift E</kbd><span>Export as Word</span>
-    <kbd>Ctrl /</kbd><span>This panel</span>
-    <kbd>Ctrl Alt ← →</kbd><span>Previous or next theme (or swipe sideways on a phone)</span>
-    <kbd>Ctrl Alt A</kbd><span>Change paragraph alignment</span>
-    <kbd>Ctrl Alt R</kbd><span>Read it back. Space pauses, any other key stops</span>
-    <kbd>Ctrl Alt E</kbd><span>Revise mode on or off</span>
-    <kbd>Ctrl Alt D</kbd><span>Dictate</span>
-    <kbd>Ctrl Alt O</kbd><span>Outline and documents</span>
-    <kbd># Heading</kbd><span>Becomes a heading in Word</span>
-  </div>
+  <button class="btn" id="aKeys">All keyboard shortcuts<small>F1, from anywhere</small></button>
 </section>
 
+<section id="pKeys" class="pop" aria-label="Keyboard shortcuts"><h2>Keyboard shortcuts</h2><input id="kq" placeholder="Search shortcuts" aria-label="Search shortcuts" spellcheck="false"><div id="keyList"></div></section>
 <section id="pNew" class="pop" aria-label="New tab"><h2>New tab</h2><div id="newList"></div></section>
 <section id="pFind" aria-label="Find and replace">
   <div class="fr1"><input id="fq" placeholder="Find" aria-label="Find" spellcheck="false"><span id="fc"></span>
-    <button id="fCase" aria-pressed="false" title="Match case">Aa</button><button id="fWord" aria-pressed="false" title="Whole words">W</button><button id="fRe" aria-pressed="false" title="Regular expression">.*</button>
+    <button id="fCase" aria-pressed="false" title="Match case (Alt+C)">Aa</button><button id="fWord" aria-pressed="false" title="Whole words (Alt+W)">W</button><button id="fRe" aria-pressed="false" title="Regular expression (Alt+R)">.*</button>
     <button id="fPrev" aria-label="Previous match" title="Previous (Shift+Enter)">↑</button><button id="fNext" aria-label="Next match" title="Next (Enter)">↓</button><button id="fX" aria-label="Close find" title="Close (Esc)">×</button></div>
   <div class="fr2"><input id="fr" placeholder="Replace with" aria-label="Replace with" spellcheck="false"><button id="fRep" title="Replace (Enter)">Replace</button><button id="fAll" title="Replace all (Ctrl+Enter)">All</button></div>
 </section>
@@ -665,7 +661,7 @@ const GROUPS=[
  ['Games and screensavers','Someone lives behind your words.',['pix','adv','isle','crawl']],
  ['Not really distraction-free','For fun. Things will move.',['rain','psy','trails','vapor']]];
 const ORDER=GROUPS.flatMap(g=>g[2]).filter(id=>id!=='auto');
-function stepTheme(d){const cur=ORDER.indexOf(pickTheme().id);const id=ORDER[(cur+d+ORDER.length)%ORDER.length];S.theme=id;applyLook(true);
+function stepTheme(d){const cur=ORDER.indexOf(pickTheme().id);const id=ORDER[(cur+d+ORDER.length)%ORDER.length];S.theme=id;viewGroup=groupOf(id);applyLook(true);
   const g=GROUPS.find(x=>x[2].includes(id));toast(TH(id).name+' \u00b7 '+g[0])}
 function cycleAlign(){const o=['left','center','right','justify'];S.align=o[(o.indexOf(S.align||'left')+1)%4];applyLook();toast({left:'Aligned left',center:'Centred',right:'Aligned right',justify:'Justified'}[S.align]);queueCenter()}
 const S=Object.assign({theme:'auto',size:innerWidth<600?19:20,m:66,lh:1.7,tw:true,fade:true,goal:500,fx:.8,boot:true,snd:false,amb:false,rs:18,rm:'type',wpm:350,ar:1,voice:'buttery'},LS.get('susd.s',{}));
@@ -686,6 +682,17 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 
 /* ---------- appearance ---------- */
 function pickTheme(){
+  const t=baseTheme();if(!(S.plain&&S.plain[t.id]))return t;
+  return Object.assign({id:t.id,name:t.name,bg:t.bg,ink:t.ink,muted:t.muted,line:t.line,accent:t.accent,font:t.font,dark:t.dark,mul:t.mul,m:t.m,lh:t.lh,ph:t.ph,snd:t.snd,plain:1},PLAIN_FIX[t.id]);
+}
+/* text-only fixes where the theme's letters normally sit on something other than its background */
+const PLAIN_FIX={snow:{bg:'#ece6d8',line:'#d6cfbf',dark:0},msn:{bg:'#ffffff',muted:'#6b7a90',line:'#d0d8e4'},isle:{bg:'#1d5f8c',dark:1}};
+function isPlain(){const t=baseTheme();return!!(S.plain&&S.plain[t.id])}
+function togglePlain(){const t=baseTheme();S.plain=Object.assign({},S.plain);if(S.plain[t.id])delete S.plain[t.id];else S.plain[t.id]=1;
+  applyLook();if(typeof ambSync==='function')ambSync();toast(t.name+(S.plain[t.id]?' \u00b7 text only':' \u00b7 full theme'))}
+function setSize(v){const n=Math.max(12,Math.min(64,Math.round(v)));if(n===S.size){toast('Text size '+n);return}S.size=n;applyLook();if(E.on){measureE();ENG[E.on].start(false)}queueCenter();toast('Text size '+n)}
+let viewGroup=-1;
+function baseTheme(){
   if(S.theme!=='auto')return TH(S.theme)||THEMES[0];
   const vt=root.dataset.theme,dark=vt?vt==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
   return TH(dark?'night':'paper');
@@ -699,18 +706,19 @@ function applyLook(switched){
   st.setProperty('--glow',t.glow||'255,255,255');st.setProperty('--barbg',t.barbg||t.ink);st.setProperty('--barink',t.barink||t.bg);
   if(t.frame){root.dataset.frame='1';st.setProperty('--framec',t.frame)}else delete root.dataset.frame;
   for(const k of['band','hole','perf','rule'])st.setProperty('--'+k,t[k]||'transparent');
-  st.colorScheme=t.dark?'dark':'light';root.dataset.fx=t.fx||'';root.dataset.th=t.th||t.id;root.dataset.post=t.post||'';ed.placeholder=t.ph||'Start writing.';
+  st.colorScheme=t.dark?'dark':'light';root.dataset.fx=t.fx||'';root.dataset.th=t.plain?'plain':(t.th||t.id);root.dataset.plain=t.plain?'1':'';root.dataset.post=t.post||'';ed.placeholder=t.ph||'Start writing.';
   document.querySelectorAll('.fxrow').forEach(r=>r.hidden=!t.fx);
   $('#lBoot').parentNode.hidden=!t.boot;
   $('#tBoot').setAttribute('aria-pressed',S.boot);$('#tAmb').setAttribute('aria-pressed',S.amb);$('#ambRow').hidden=!t.amb;if(typeof ambSync==='function'&&changed)setTimeout(ambSync);$('#tSnd').setAttribute('aria-pressed',S.snd);
   if(switched===true&&changed&&t.boot){degauss();boot(t.boot)}
   {const b=switched===true&&changed;setTimeout(()=>engSync(b))}
-  const sw=x=>{
+  const sw=x=>{if(x.id!=='auto'&&S.plain&&S.plain[x.id])x=Object.assign({},x,{glow:0,band:0},PLAIN_FIX[x.id],{name:x.name+' \u00b7 text'});
     const sty=x.id==='auto'?`background:linear-gradient(135deg,${TH('paper').bg} 50%,${TH('night').bg} 50%);color:${TH('paper').ink}`:`background:${x.bg};color:${x.ink}`+(x.glow?`;text-shadow:0 0 6px rgba(${x.glow},.8)`:'')+(x.band?`;background-image:linear-gradient(transparent 40%,${x.band} 40% 70%,transparent 70%)`:'');
     const f=x.id==='auto'?TH('paper').font:x.font;
     return `<button class="sw${S.theme===x.id?' on':''}" data-t="${x.id}" style="${sty}"><b style="font-family:${esc(f)}">Aa</b><span>${x.name}</span></button>`};
   const AUTO={id:'auto',name:'Match system'};
-  $('#themes').innerHTML=GROUPS.map(([n,d,ids])=>`<h3>${n}</h3><p class="gd">${d}</p><div class="themes">${ids.map(id=>id==='auto'?AUTO:TH(id)).filter(Boolean).map(sw).join('')}</div>`).join('');
+  renderThemes(sw,AUTO);
+  $('#tPlain').setAttribute('aria-pressed',isPlain());$('#tPlain').disabled=!baseTheme().a;$('#lPlain').parentNode.style.opacity=baseTheme().a?'':'.5';
   const al=S.align||'left';ed.style.textAlign=al;ed.style.textAlignLast=al==='justify'?'left':'';
   $('#alignIcon').setAttribute('d',{left:'M4 6h16M4 10h10M4 14h16M4 18h10',center:'M4 6h16M7 10h10M4 14h16M7 18h10',right:'M4 6h16M10 10h10M4 14h16M10 18h10',justify:'M4 6h16M4 10h16M4 14h16M4 18h10'}[al]);
   $('#rRs').value=S.rs;$('#rWpm').value=S.wpm;$('#rAr').value=S.ar;$('#sVoice').value=S.voice;
@@ -723,6 +731,14 @@ function applyLook(switched){
   $('#rFx').value=S.fx;$('#rSize').value=S.size;$('#rM').value=S.m;$('#rLh').value=S.lh;$('#nGoal').value=S.goal;
   $('#tTw').setAttribute('aria-pressed',S.tw);$('#tFade').setAttribute('aria-pressed',S.fade);
   LS.set('susd.s',S);
+}
+const GSHORT=['Focus','Design','Paper','Old screens','Moody','Old software','Games','Wild'];
+function groupOf(id){return Math.max(0,GROUPS.findIndex(g=>g[2].includes(id)))}
+function renderThemes(sw,AUTO){
+  if(viewGroup<0)viewGroup=groupOf(S.theme);
+  $('#tgroups').innerHTML=GROUPS.map((g,i)=>`<button role="tab" data-g="${i}" aria-pressed="${i===viewGroup}">${GSHORT[i]||g[0]}</button>`).join('');
+  const [n,d,ids]=GROUPS[viewGroup];
+  $('#themes').innerHTML=`<p class="gd">${d}</p><div class="themes">${ids.map(id=>id==='auto'?AUTO:TH(id)).filter(Boolean).map(sw).join('')}</div>`;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyLook());
 new MutationObserver(()=>applyLook()).observe(root,{attributes:true,attributeFilter:['data-theme']});
@@ -784,7 +800,22 @@ function center(){
 }
 
 /* ---------- panels ---------- */
-const panels=['#drawer','#pTheme','#pExport','#pNew'].map($);
+const KEYS=[
+ ['Files and tabs',[['Ctrl N','New file'],['Ctrl O','Open a file'],['Ctrl S','Save'],['Ctrl Shift S','Save as'],['Ctrl W','Close tab'],['Ctrl Tab / Ctrl Shift Tab','Next or previous tab'],['Ctrl PgDn / PgUp','Next or previous tab'],['Ctrl 1–8, Ctrl 9','Jump to a tab, or the last one'],['Ctrl Shift PgDn / PgUp','Move the tab right or left'],['Ctrl Alt O','Menu: outline, open tabs, recent files'],['Ctrl Q','Quit (sus keeps your tabs for next time)']]],
+ ['Terminals',[['Ctrl ` or Ctrl Shift T','New terminal'],['Ctrl Shift N / O / W','New file, open, close tab (while in a terminal)'],['Ctrl Shift F','Search the terminal'],['Ctrl C','Copy if text is selected, otherwise stop the command'],['Ctrl Shift C','Copy'],['Ctrl V','Paste']]],
+ ['Find and replace',[['Ctrl F','Find'],['Ctrl H','Find and replace'],['Enter / Shift Enter','Next or previous match'],['Ctrl Enter','Replace all (in the replace box)'],['Alt C / Alt W / Alt R','Match case, whole words, regular expression'],['Esc','Close find']]],
+ ['Text and page',[['Ctrl = / Ctrl −','Bigger or smaller text (or Ctrl + mouse wheel)'],['Ctrl 0','Default text size'],['Ctrl ] / Ctrl [','Longer or shorter lines'],['Ctrl Shift ] / [','More or less line spacing'],['Ctrl Alt A','Change paragraph alignment'],['Tab','Insert a tab'],['# Heading','Becomes a heading in Word']]],
+ ['Themes',[['Ctrl Alt → / ←','Next or previous theme'],['Ctrl Alt PgDn / PgUp','Jump to the next or previous theme group'],['Ctrl Alt T','Text only: this theme’s lettering and background, nothing else'],['Ctrl Alt X','Screen effects on or off'],['Ctrl Alt U','Start-up screen on or off'],['Ctrl Alt K','Key sounds on or off'],['Ctrl Alt B','Ambience on or off'],['Ctrl / or Ctrl ,','Appearance and settings']]],
+ ['Writing and reading',[['Esc','Show or hide the controls (in files)'],['Ctrl Alt H','Hide controls while I type: on or off'],['Ctrl Alt C','Keep the line I’m on centred: on or off'],['Ctrl Alt R','Read it back. Space pauses, any other key stops'],['Ctrl Alt M','Switch reader: type out, rapid, aloud'],['Ctrl Alt E','Revise mode on or off'],['Ctrl Alt D','Dictate']]],
+ ['Export and window',[['Ctrl E','Export menu, then W, T, M or C'],['Ctrl Shift E','Export as Word straight away'],['F11','Full screen'],['Ctrl Shift U','Check for updates'],['F1 or Ctrl Shift /','This list']]]];
+function renderKeys(){const q=($('#kq').value||'').toLowerCase().trim();
+  $('#keyList').innerHTML=KEYS.map(([g,rows])=>{const r=rows.filter(([k,l])=>!q||(k+' '+l+' '+g).toLowerCase().includes(q));return r.length?`<h3>${g}</h3><div class="keys">${r.map(([k,l])=>`<kbd>${esc(k)}</kbd><span>${esc(l)}</span>`).join('')}</div>`:''}).join('')||'<p class="note">No shortcut matches that.</p>'}
+function openKeys(){$('#kq').value='';renderKeys();openPanel($('#pKeys'));if(!touch)setTimeout(()=>$('#kq').focus(),50)}
+function flip(k,label){S[k]=!S[k];applyLook();toast(label+(S[k]?' on':' off'))}
+function stepGroup(d){const g=(groupOf(baseTheme().id)+d+GROUPS.length)%GROUPS.length;const id=GROUPS[g][2].find(x=>x!=='auto');S.theme=id;viewGroup=g;applyLook(true);toast(TH(id).name+' \u00b7 '+GROUPS[g][0])}
+function moveTab(d){const i=TABS.findIndex(t=>t.id===cur),j=i+d;if(i<0||j<0||j>=TABS.length)return;const[m]=TABS.splice(i,1);TABS.splice(j,0,m);renderTabs();persist()}
+let fxWas=.8;
+const panels=['#drawer','#pTheme','#pExport','#pNew','#pKeys'].map($);
 function openPanel(p){const was=p.classList.contains('open');closePanels(false);if(was)return refocus();p.classList.add('open');$('#scrim').classList.add('open');writing(false);if(p.id==='drawer'){renderList();renderOutline()}}
 function closePanels(f=true){panels.forEach(p=>p.classList.remove('open'));$('#scrim').classList.remove('open');if(f)refocus()}
 function refocus(){if(touch)return;const t=typeof TABS!=='undefined'&&active();if(t&&t.kind==='term')t.term.focus();else ed.focus()}
@@ -794,8 +825,15 @@ $('#bPrev').onclick=()=>stepTheme(-1);$('#bNext').onclick=()=>stepTheme(1);$('#b
 {let sx=0,sy=0,st=0;edOn('touchstart',e=>{if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=performance.now()},{passive:true});
  edOn('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(performance.now()-st<450&&Math.abs(dx)>80&&Math.abs(dy)<45&&ed.selectionStart===ed.selectionEnd)stepTheme(dx<0?1:-1)},{passive:true})}
 $('#bExport').onclick=()=>openPanel($('#pExport'));
+$('#aKeys').onclick=openKeys;$('#dKeys').onclick=openKeys;$('#kq').oninput=renderKeys;
+$('#pExport').addEventListener('keydown',e=>{const x={w:'docx',t:'txt',m:'md',c:'copy'}[e.key.toLowerCase()];if(x&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();closePanels();exportAs(x)}});
+addEventListener('keydown',e=>{if(!$('#pExport').classList.contains('open')||e.ctrlKey||e.altKey||e.metaKey)return;const x={w:'docx',t:'txt',m:'md',c:'copy'}[e.key.toLowerCase()];if(x){e.preventDefault();e.stopPropagation();closePanels();exportAs(x)}},true);
 $('#scrim').onclick=()=>closePanels();
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.theme=b.dataset.t;applyLook(true)}});
+$('#tgroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){viewGroup=+b.dataset.g;applyLook()}});
+$('#tPlain').onclick=()=>togglePlain();
+$('#bSmaller').onclick=()=>setSize(S.size-1);$('#bBigger').onclick=()=>setSize(S.size+1);
+addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setSize(S.size+(e.deltaY<0?1:-1))},{passive:false,capture:true});
 $('#rFx').oninput=e=>{S.fx=+e.target.value;applyLook()};
 $('#tBoot').onclick=()=>{S.boot=!S.boot;applyLook()};
 $('#tSnd').onclick=()=>{S.snd=!S.snd;applyLook();if(S.snd)click(false)};
@@ -820,12 +858,33 @@ addEventListener('keydown',e=>{
   else if(mod&&(k==='w'&&(!isTerm()||e.shiftKey))){e.preventDefault();closeTab(cur)}
   else if(mod&&(k==='t'&&e.shiftKey)||(mod&&e.key==='`')){e.preventDefault();newTerm()}
   else if(e.ctrlKey&&e.key==='Tab'){e.preventDefault();cycleTab(e.shiftKey?-1:1)}
-  else if(e.ctrlKey&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();cycleTab(e.key==='PageDown'?1:-1)}
+  else if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();cycleTab(e.key==='PageDown'?1:-1)}
   else if(mod&&!e.altKey&&/^[1-9]$/.test(e.key)&&!isTerm()){e.preventDefault();const t=e.key==='9'?TABS[TABS.length-1]:TABS[+e.key-1];t&&activate(t.id)}
-  else if(mod&&k==='f'&&(!isTerm()||e.shiftKey)){e.preventDefault();openFind(false)}
-  else if(mod&&k==='h'&&!isTerm()){e.preventDefault();openFind(true)}
+  else if(mod&&!e.altKey&&k==='f'&&(!isTerm()||e.shiftKey)){e.preventDefault();openFind(false)}
+  else if(mod&&!e.altKey&&k==='h'&&!isTerm()){e.preventDefault();openFind(true)}
   else if(mod&&e.shiftKey&&k==='e'){e.preventDefault();exportAs('docx')}
-  else if(mod&&k==='/'){e.preventDefault();openPanel($('#pTheme'))}
+  else if(e.key==='F1'||(mod&&e.shiftKey&&(e.key==='?'||e.code==='Slash'))){e.preventDefault();openKeys()}
+  else if(e.key==='F11'){e.preventDefault();$('#bFull').click()}
+  else if(mod&&!e.altKey&&(k==='/'||k===',')){e.preventDefault();openPanel($('#pTheme'))}
+  else if(mod&&!e.altKey&&!e.shiftKey&&k==='e'&&!isTerm()){e.preventDefault();openPanel($('#pExport'))}
+  else if(mod&&e.shiftKey&&!e.altKey&&k==='u'){e.preventDefault();checkUpdate(true)}
+  else if(mod&&!e.altKey&&k==='q'){e.preventDefault();saveLocal();invoke('quit_now').catch(()=>{})}
+  else if(mod&&e.shiftKey&&!e.altKey&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();moveTab(e.key==='PageDown'?1:-1)}
+  else if(mod&&!e.altKey&&!isTerm()&&(e.code==='BracketRight'||e.code==='BracketLeft')){e.preventDefault();const up=e.code==='BracketRight';
+    if(e.shiftKey){S.lh=Math.round(Math.max(1.4,Math.min(2.1,S.lh+(up?.05:-.05)))*100)/100;toast('Line spacing '+S.lh.toFixed(2))}else{S.m=Math.max(44,Math.min(90,S.m+(up?2:-2)));toast('Line length '+S.m+' characters')}
+    applyLook();if(E.on){measureE();ENG[E.on].start(false)}queueCenter()}
+  else if(e.ctrlKey&&e.altKey&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();stepGroup(e.key==='PageDown'?1:-1)}
+  else if(e.ctrlKey&&e.altKey&&k==='x'){e.preventDefault();if(S.fx>0){fxWas=S.fx;S.fx=0}else S.fx=fxWas||.8;applyLook();toast(S.fx?'Screen effects on':'Screen effects off')}
+  else if(e.ctrlKey&&e.altKey&&k==='u'){e.preventDefault();flip('boot','Start-up screen')}
+  else if(e.ctrlKey&&e.altKey&&k==='k'){e.preventDefault();flip('snd','Key sounds');if(S.snd)click(false)}
+  else if(e.ctrlKey&&e.altKey&&k==='b'){e.preventDefault();if(!pickTheme().amb){toast('This theme has no ambience');return}flip('amb','Ambience');ambSync()}
+  else if(e.ctrlKey&&e.altKey&&k==='c'){e.preventDefault();flip('tw','Keep the line centred');queueCenter()}
+  else if(e.ctrlKey&&e.altKey&&k==='h'){e.preventDefault();flip('fade','Hide controls while typing')}
+  else if(e.ctrlKey&&e.altKey&&k==='m'){e.preventDefault();const o=['type','rapid','aloud'];S.rm=o[(o.indexOf(S.rm)+1)%3];applyLook();toast('Reader: '+{type:'type out',rapid:'rapid',aloud:'aloud'}[S.rm])}
+  else if(mod&&!e.altKey&&(e.key==='='||e.key==='+')){e.preventDefault();setSize(S.size+1)}
+  else if(mod&&!e.altKey&&(e.key==='-'||e.key==='_')){e.preventDefault();setSize(S.size-1)}
+  else if(mod&&!e.altKey&&e.key==='0'){e.preventDefault();setSize(innerWidth<600?19:20)}
+  else if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();togglePlain()}
   else if(e.ctrlKey&&e.altKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();stepTheme(e.key==='ArrowRight'?1:-1)}
   else if(e.ctrlKey&&e.altKey&&k==='a'){e.preventDefault();cycleAlign()}
   else if(e.ctrlKey&&e.altKey&&k==='r'){e.preventDefault();readToggle()}
@@ -2041,7 +2100,7 @@ const MONO=/Mono|VT323|Courier|Sixtyfour|Consolas|monospace/;
 function termFont(t){return MONO.test(t.font)&&!/Pixelify/.test(t.font)?t.font+",'Cascadia Mono',Consolas,monospace":"'Cascadia Mono','Cascadia Code',Consolas,'Courier New',monospace"}
 const mixHex=(a,b,f)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')};
 function termTheme(){
-  const t=pickTheme(),ink=t.ink,bg=t.bg,acc=t.accent,mono=t.fx==='crt'||['scope','dim','void','eink','white','rain','green'].includes(t.id);
+  const t=pickTheme(),ink=t.ink,bg=t.bg,acc=t.accent,mono=baseTheme().fx==='crt'||['scope','dim','void','eink','white','rain','green'].includes(t.id);
   const base={background:'#00000000',foreground:ink,cursor:acc,cursorAccent:bg,selectionBackground:mixHex(bg,acc,.45)+'99'};
   if(mono){const d=mixHex(bg,ink,.55),b=ink,dim=mixHex(bg,ink,.75);return{...base,black:mixHex(bg,ink,.25),red:d,green:dim,yellow:b,blue:d,magenta:dim,cyan:dim,white:dim,brightBlack:mixHex(bg,ink,.45),brightRed:b,brightGreen:b,brightYellow:b,brightBlue:b,brightMagenta:b,brightCyan:b,brightWhite:b}}
   const L=!t.dark,M=(c)=>L?mixHex(c,'#000000',.25):c;
@@ -2052,7 +2111,7 @@ function termFontSize(){const t=pickTheme();return Math.max(11,Math.round(S.size
 async function styleTerms(){
   const th=termTheme(),ff=termFont(pickTheme()),fs=termFontSize(),glow=getComputedStyle(termEd).textShadow;
   try{await document.fonts.load(`${fs}px ${ff.split(',')[0]}`)}catch(e){}
-  const T=pickTheme(),gl=T.glow&&(T.fx==='crt'||T.post==='crt'||['rain','scope'].includes(T.id))?T.glow:(T.id==='rain'?'0,255,90':T.id==='scope'?'80,255,150':null);
+  const T=pickTheme(),gl=T.plain?null:T.glow&&(T.fx==='crt'||T.post==='crt'||['rain','scope'].includes(T.id))?T.glow:(T.id==='rain'?'0,255,90':T.id==='scope'?'80,255,150':null);
   $('#terms').style.setProperty('--tfilter',gl&&S.fx>0?`drop-shadow(0 0 ${(1.5*S.fx).toFixed(1)}px rgba(${gl},.9)) drop-shadow(0 0 ${(7*S.fx).toFixed(1)}px rgba(${gl},.45))`:'none');
   for(const t of TABS)if(t.kind==='term'){t.term.options.theme=th;t.term.options.fontFamily=ff;t.term.options.fontSize=fs}
   layoutTerms();
@@ -2081,7 +2140,9 @@ async function newTerm(sh){
     if(c&&e.shiftKey&&k==='c'){navigator.clipboard.writeText(term.getSelection()).catch(()=>{});return false}
     if(c&&e.shiftKey&&['t','w','n','o','f','p'].includes(k))return false;
     if(c&&(k==='tab'||k==='pageup'||k==='pagedown'||k==='`'||k==='/'))return false;
-    if(e.ctrlKey&&e.altKey&&['arrowleft','arrowright','r','e','o'].includes(k))return false;
+    if(e.ctrlKey&&e.altKey&&['arrowleft','arrowright','r','e','o','t','x','u','k','b','c','h','m','d','a','pageup','pagedown'].includes(k))return false;
+    if(e.key==='F1'||e.key==='F11'||(c&&!e.altKey&&(k===','||k==='q'))||(c&&e.shiftKey&&k==='u')||(c&&e.shiftKey&&e.code==='Slash'))return false;
+    if(c&&!e.altKey&&['=','+','-','_','0'].includes(e.key))return false;
     if(t.dead){closeTab(t.id,true);return false}
     return true});
   await document.fonts.ready;try{fit.fit()}catch(e){}
@@ -2144,6 +2205,7 @@ function openTermFind(){$('#pFind').classList.add('open','tfind');$('#pFind').cl
 $('#fq').addEventListener('input',()=>{if($('#pFind').classList.contains('tfind')){const t=active();t&&t.srch.findNext($('#fq').value,{incremental:true});return}renderFind(true)});
 $('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if($('#pFind').classList.contains('tfind')){const t=active();e.shiftKey?t.srch.findPrevious($('#fq').value):t.srch.findNext($('#fq').value);return}findStep(e.shiftKey?-1:1)}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endFind()}});
+$('#pFind').addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey){const b={c:'#fCase',w:'#fWord',r:'#fRe'}[e.key.toLowerCase()];if(b){e.preventDefault();$(b).click()}}});
 $('#fr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(e.ctrlKey||e.metaKey)?replaceAll():replaceOne()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endFind()}});
 function endFind(){if($('#pFind').classList.contains('tfind')){$('#pFind').classList.remove('open','tfind');const t=active();t&&t.term.focus();return}closeFind()}
 $('#fNext').onclick=()=>{if($('#pFind').classList.contains('tfind')){active().srch.findNext($('#fq').value);return}findStep(1)};
@@ -2198,6 +2260,26 @@ addEventListener('focus',async()=>{for(const t of TABS){if(t.kind!=='file'||!t.p
   try{const f=await invoke('read_text',{path:t.path});if(f.text!==t.body){const keep=t.ta.selectionStart;t.ta.value=f.text;t.body=t.saved=f.text;t.ta.setSelectionRange(Math.min(keep,f.text.length),Math.min(keep,f.text.length));if(t.id===cur){stats();lastWords=countWords(f.text)}toast('Reloaded '+baseName(t.path))}}catch(e){}}});
 listen('tauri://drag-drop',async e=>{for(const p of(e.payload&&e.payload.paths)||[])await openPath(p)});
 listen('close-requested',()=>{saveLocal();invoke('quit_now').catch(()=>{})});
+/* ---------- updates: the app checks GitHub Releases, quietly, at start and every 6 hours ---------- */
+let VER='',UPD={busy:false,skip:LS.get('susd.skipver','')};
+invoke('app_version').then(v=>{VER=v;$('#verNote').textContent='sus '+v+' \u00b7 Ctrl+Shift+U'}).catch(()=>{});
+async function checkUpdate(manual){
+  if(UPD.busy)return;UPD.busy=true;if(manual)toast('Checking for updates\u2026');
+  try{const u=await invoke('check_update');
+    if(!u){if(manual)toast('sus is up to date'+(VER?' ('+VER+')':''));return}
+    if(!manual&&UPD.skip===u.version)return;
+    const notes=(u.notes||'').trim().split('\n').slice(0,6).join('\n');
+    const i=await ask(`sus ${u.version} is ready (you have ${u.current}).${notes?'\n\n'+notes:''}\n\nUpdating restarts sus. Your tabs, including unsaved ones, come back.`,['Update now','Later','Skip this version']);
+    if(i===2){UPD.skip=u.version;LS.set('susd.skipver',u.version);return}
+    if(i!==0)return;
+    saveLocal();toast('Downloading update\u2026');
+    await invoke('install_update');
+  }catch(e){if(manual)toast('Couldn\u2019t check for updates: '+(e&&e.message||e))}
+  finally{UPD.busy=false}
+}
+listen('update-progress',e=>{const{got,total}=e.payload||{};if(total){const t=$('#toast');t.textContent='Downloading update '+Math.round(got/total*100)+'%';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2500)}});
+$('#dUpd').onclick=()=>{closePanels();checkUpdate(true)};
+if(TAU){setTimeout(()=>checkUpdate(false),8000);setInterval(()=>checkUpdate(false),6*3600e3)}
 addEventListener('pagehide',saveLocal);
 window.susDebug={get tabs(){return TABS},activate,applyLook,S};
 

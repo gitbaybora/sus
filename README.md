@@ -4,11 +4,19 @@ A distraction-free writing app with analog themes, now as a Windows app with tab
 
 ## Getting the app
 
-Every push to `main` builds a Windows installer automatically:
+Download the installer from the latest [release](https://github.com/gitbaybora/sus/releases/latest) (`sus_x.y.z_x64-setup.exe`) and run it. Windows may warn that the app is unrecognised (it isn't code-signed with a Microsoft certificate): choose **More info → Run anyway**.
 
-1. Open the **Actions** tab on GitHub and click the latest **Build Windows app** run.
-2. Download **sus-windows-installer** at the bottom of the page and unzip it.
-3. Run the `.exe` installer. Windows may warn that the app is unrecognised (it isn't code-signed yet): choose **More info → Run anyway**.
+After that, sus updates itself. It checks for a new release when it starts and every few hours, and asks before installing. You can also check from the menu (**Check for updates**, or Ctrl Shift U).
+
+## Releasing an update
+
+1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`.
+2. Commit and push, then push a tag with the release notes as its message: `git tag -a v0.2.1 -m "What changed" && git push origin v0.2.1`.
+3. The **Build Windows app** action signs the build and publishes the release with `latest.json`, which installed apps read.
+
+Signing needs two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep a copy of both somewhere safe: without them, installed copies can't be updated.
+
+Every push to `main` also builds a test installer, attached to the Actions run.
 
 ## What's inside
 
@@ -17,6 +25,8 @@ Every push to `main` builds a Windows installer automatically:
 
 ## Keys
 
+Every command has a shortcut. Press **F1** in the app for the full, searchable list. The main ones:
+
 | Keys | What |
 |---|---|
 | Ctrl N / Ctrl O / Ctrl S | New, open, save (Ctrl Shift S: save as) |
@@ -24,8 +34,11 @@ Every push to `main` builds a Windows installer automatically:
 | Ctrl Tab, Ctrl 1–9 | Switch tabs |
 | Ctrl ` | New terminal |
 | Ctrl F / Ctrl H | Find / find and replace (Ctrl Shift F in a terminal) |
-| Ctrl C / Ctrl V in a terminal | Copy when text is selected, otherwise interrupt / paste |
+| Ctrl = / Ctrl − / Ctrl 0 | Bigger, smaller, default text size |
 | Ctrl Alt ← → | Previous / next theme |
+| Ctrl Alt T | Text only: just the theme's lettering and background |
+| Ctrl E | Export |
+| F1 | All shortcuts |
 
 Unsaved changes are kept when you close the app and come back with your tabs next time.
 

@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_updater::UpdaterExt;
 
 /* ---------- terminals ---------- */
 
@@ -288,16 +289,58 @@ fn quit_now(app: AppHandle, guard: State<'_, CloseGuard>, terms: State<'_, Arc<T
 
 struct CloseGuard(AtomicBool);
 
+/* ---------- updates (GitHub Releases, signed) ---------- */
+#[tauri::command]
+fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Result<Option<serde_json::Value>, String> {
+    let up = app.updater().map_err(|e| e.to_string())?;
+    match up.check().await.map_err(|e| e.to_string())? {
+        Some(u) => Ok(Some(serde_json::json!({
+            "version": u.version,
+            "current": u.current_version,
+            "notes": u.body.clone().unwrap_or_default()
+        }))),
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    let up = app.updater().map_err(|e| e.to_string())?;
+    let Some(u) = up.check().await.map_err(|e| e.to_string())? else {
+        return Ok(());
+    };
+    let h = app.clone();
+    let mut got: u64 = 0;
+    u.download_and_install(
+        move |chunk, total| {
+            got += chunk as u64;
+            let _ = h.emit("update-progress", serde_json::json!({ "got": got, "total": total }));
+        },
+        || {},
+    )
+    .await
+    .map_err(|e| e.to_string())?;
+    app.restart();
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(Arc::new(Terminals::default()))
         .manage(CloseGuard(AtomicBool::new(false)))
         .invoke_handler(tauri::generate_handler![
             list_shells, pty_spawn, pty_write, pty_resize, pty_kill,
             read_text, write_text, write_bytes, file_stamp,
             open_dialog, save_dialog, pick_folder, launch_files,
-            toggle_fullscreen, set_title, quit_now
+            toggle_fullscreen, set_title, quit_now,
+            app_version, check_update, install_update
         ])
         .on_window_event(|window, event| {
             // ask the page first, so unsaved work is never lost on close
