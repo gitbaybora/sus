@@ -10,9 +10,8 @@ After that, sus updates itself. It checks for a new release when it starts and e
 
 ## Releasing an update
 
-1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`.
-2. Commit and push, then push a tag with the release notes as its message: `git tag -a v0.2.1 -m "What changed" && git push origin v0.2.1`.
-3. The **Build Windows app** action signs the build and publishes the release with `latest.json`, which installed apps read.
+1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, and write what changed in `RELEASE_NOTES.md`.
+2. Push to `main`. The **Build Windows app** action sees a version with no release yet, signs the build and publishes the release with `latest.json`, which installed apps read. (Pushes that don't change the version just make a test build.)
 
 Signing needs two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep a copy of both somewhere safe: without them, installed copies can't be updated.
 
