@@ -1,6 +1,23 @@
 # sus
 
-A distraction-free writing app with analog themes, now as a Windows app with tabs for files and terminals.
+A distraction-free writing app with analog themes, for Windows and Mac, with tabs for files and terminals.
+
+![Writing in the Paper theme](docs/screenshots/01-paper.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/03-teletext.png" alt="Teletext theme"><br><sub><b>Teletext.</b> A ticking page header, a double-height title and coloured Fastext buttons.</sub></td>
+<td width="50%"><img src="docs/screenshots/02-terminal.png" alt="A PowerShell tab in the Green terminal theme"><br><sub><b>Terminals as tabs.</b> PowerShell, cmd or WSL (zsh on a Mac), styled by the theme.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/04-digital-watch.png" alt="Digital watch theme"><br><sub><b>Digital watch.</b> Segment lettering, a live clock and a backlight (Ctrl L).</sub></td>
+<td><img src="docs/screenshots/05-pocket-console.png" alt="Pocket console theme"><br><sub><b>Pocket console.</b> Four shades of green on a dotty LCD.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/06-themes.png" alt="Theme panel showing the Old screens group"><br><sub><b>Themes in groups,</b> each with a text-only mode (Ctrl Alt T).</sub></td>
+<td><img src="docs/screenshots/07-shortcuts.png" alt="Keyboard shortcuts list"><br><sub><b>A shortcut for everything.</b> F1 lists them all.</sub></td>
+</tr>
+</table>
 
 ## Getting the app
 
