@@ -322,6 +322,59 @@ kbd{font:12.5px var(--ui);color:var(--ink);background:var(--bg);border:1px solid
 [data-post=crt] .scan{opacity:calc(var(--fx)*.6)}
 [data-post=crt] #rainb{filter:saturate(1.1) contrast(1.05) blur(calc(var(--fx)*.4px))}
 @media(prefers-reduced-motion:reduce){#rainb,#rainf{animation:none!important}}
+/* ---------- theme furniture: #deco sits on the screen, #decoB on the bezel ---------- */
+#deco,#decoB{position:fixed;inset:0;pointer-events:none;display:none}#deco{z-index:4}#decoB{z-index:17}
+#deco.on,#decoB.on{display:block}#deco button,#decoB button{pointer-events:auto;cursor:pointer}
+/* Teletext */
+[data-th=ttx] #bar,[data-th=ttx] #foot{background:#000}
+[data-th=ttx] #ed{padding-top:calc(178px + env(safe-area-inset-top));text-shadow:none}
+.ttxh,.ttxb,.ttxf{position:absolute;left:50%;transform:translateX(-50%);width:min(94vw,860px)}
+.ttxh{top:calc(52px + env(safe-area-inset-top));display:flex;justify-content:space-between;font:26px/30px 'VT323',monospace;color:#fff;background:#000;white-space:pre}
+.ttxh .s{color:#ffff00}
+.ttxb{top:calc(86px + env(safe-area-inset-top));height:64px;background:#0000ff;display:flex;align-items:center;gap:18px;padding:0 16px;overflow:hidden}
+.ttxb b{flex:1;font:400 28px/1 'VT323',monospace;color:#ffff00;transform:scaleY(1.9);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttxb .sus{font:28px 'VT323',monospace;color:#fff}
+.ttxb .mos{width:54px;height:40px;flex:none;background:
+  linear-gradient(90deg,#f00 0 33%,transparent 33% 66%,#ff0 66%) 0 0/100% 33.4% no-repeat,
+  linear-gradient(90deg,transparent 0 33%,#0ff 33% 66%,transparent 66%) 0 50%/100% 33.4% no-repeat,
+  linear-gradient(90deg,#0f0 0 33%,transparent 33% 66%,#f0f 66%) 0 100%/100% 33.4% no-repeat}
+.ttxf{bottom:calc(40px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;background:#000;font:26px/30px 'VT323',monospace}
+.ttxf button{background:none;border:0;padding:0 6px;font:inherit;min-height:0}.ttxf button:hover{background:#222}
+#boot .ttxboot{font:26px/30px 'VT323',monospace;color:#fff;white-space:pre;margin-top:30px;text-align:center}#boot .ttxboot .s{color:#ff0}
+/* Pocket console */
+[data-th=pocket] #ed{text-shadow:2px 2px 0 rgba(15,56,15,.17)}
+[data-th=pocket] #bar,[data-th=pocket] #foot{background:none}
+[data-th=pocket] #frame{box-shadow:inset 0 0 0 2px #4a4c5a}
+.lcd{position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,rgba(15,56,15,calc(var(--fx)*.09)) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,rgba(15,56,15,calc(var(--fx)*.09)) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(15,56,15,calc(var(--fx)*.12)))}
+.pstripe{position:absolute;left:calc(var(--bw)*.5);right:calc(var(--bw)*.5);top:calc(var(--bw)*.32);display:flex;align-items:center;gap:10px}
+.pstripe::before,.pstripe::after{content:"";flex:1;height:7px;background:linear-gradient(#7a1f3d 0 2px,transparent 2px 5px,#29306b 5px)}
+.pstripe span{font:9px 'Press Start 2P',monospace;color:#b9bccb;letter-spacing:.05em;white-space:nowrap}
+.led{position:absolute;left:calc(var(--bw)*.5 - 5px);top:42%;width:10px;height:10px;border-radius:50%;background:#e0002a;box-shadow:0 0 8px #ff2040,0 0 2px #fff inset}
+.ledl{position:absolute;left:calc(var(--bw)*.5);top:calc(42% + 48px);transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center;font:7px 'Press Start 2P',monospace;color:#b9bccb;white-space:nowrap}
+#boot .pboot{position:absolute;inset:0;display:grid;place-items:center}#boot .pboot b{font:400 clamp(28px,5vw,46px) 'Press Start 2P',monospace;color:var(--ink);letter-spacing:.04em}
+@media(max-width:600px){.led,.ledl,.pstripe span{display:none}}
+/* Digital watch */
+[data-th=watch] #ed{padding-top:calc(var(--bw) + 190px);text-transform:uppercase;text-shadow:1px 1px 0 rgba(0,0,0,.08)}
+[data-th=watch] #bar,[data-th=watch] #foot{background:var(--bg)}[data-seg='1'] .ed{word-spacing:.45em}
+[data-th=watch] #frame{box-shadow:inset 0 0 0 3px #2a2a2a,inset 0 0 0 5px #0c0c0c}
+.wtime{position:absolute;top:calc(var(--bw) + 50px);left:var(--bw);right:var(--bw);justify-content:center;padding:6px 0 14px;background:var(--bg);border-bottom:2px solid rgba(29,33,27,.16);display:flex;align-items:flex-end;gap:14px;color:var(--ink);font-family:'DSEG7 Classic',monospace;font-weight:700}
+.wtime i{position:absolute;inset:0;font-style:normal;opacity:.07}.wtime b{position:relative;font-weight:700}
+.wtime>div{position:relative}.wl{display:flex;flex-direction:column;gap:6px;font:400 22px 'DSEG14 Classic',monospace;align-self:flex-start}
+.wbig{font-size:clamp(44px,8vw,86px);line-height:1}.wsec{font-size:clamp(22px,3.6vw,38px);line-height:1}
+.wlight{position:absolute;inset:0;opacity:0;transition:opacity .08s;mix-blend-mode:screen;background:radial-gradient(ellipse 80% 90% at 0% 45%,rgba(90,215,160,.75),rgba(70,170,140,.32) 45%,rgba(60,140,120,.12) 75%,transparent)}
+.lit .wlight{opacity:1}
+.wbtn,.wtop,.wres,.wr{position:absolute;font:600 11px/1.2 var(--ui);letter-spacing:.12em;color:#e8e2d0;white-space:nowrap}
+.wbtn{background:none;border:0;padding:4px 6px;min-height:0;border-radius:4px}.wbtn:hover{background:#2a2a2a}
+.wlt{left:calc(var(--bw) + 6px);top:calc(var(--bw)*.5 - 11px)}
+.wtop{left:50%;transform:translateX(-50%);top:calc(var(--bw)*.5 - 7px);color:#d9c58a}
+.wmode{left:calc(var(--bw) + 6px);bottom:calc(var(--bw)*.5 - 11px)}
+.wres{left:50%;transform:translateX(-50%);bottom:calc(var(--bw)*.5 - 7px);color:#6f9bd8}.wres b{border:1px solid currentColor;padding:0 3px;margin:0 2px}
+.wr{right:calc(var(--bw) + 6px);top:calc(var(--bw)*.5 - 7px);text-align:right;font-size:9px}
+#boot .wboot{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(60px,16vmin,190px) 'DSEG7 Classic',monospace;color:var(--ink)}
+@media(max-width:600px){.wtop,.wr,.wres{display:none}}
 /* C64 and Spectrum: a thick border around the screen */
 #frame{position:fixed;inset:0;z-index:16;pointer-events:none;display:none;padding:var(--bw);background:var(--framec);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -589,6 +642,7 @@ body.termon #terms{display:block}
 <div id="dict" aria-live="polite"></div>
 <div id="boot" aria-hidden="true"></div>
 <div id="frame" aria-hidden="true"></div>
+<div id="deco"></div><div id="decoB"></div>
 <div id="fx" aria-hidden="true"><div class="grain"></div><div class="lamp"></div><div class="inv"></div><div class="noise"></div><div class="scan"></div><div class="roll"></div><div class="flick"></div><div class="glass"></div><div class="mask"></div><div class="fgrain"></div><div class="blinds"></div><div class="smoke"><i style="--x:8%;--tx:20vw;--d:26s;--dl:-3s"></i><i style="--x:55%;--tx:-25vw;--d:34s;--dl:-17s"></i><i style="--x:30%;--tx:10vw;--d:41s;--dl:-29s"></i></div><div class="scratch"></div><div class="bezel"></div></div>
 <canvas id="rainb" aria-hidden="true"></canvas><canvas id="rainf" aria-hidden="true"></canvas>
 
@@ -648,6 +702,9 @@ const THEMES=[
  {id:'crawl',a:1,name:'Opening crawl',bg:'#000000',ink:'#ffd82a',muted:'#6a6a6a',line:'#1a1a1a',accent:'#ffd82a',font:"'Libre Franklin','Franklin Gothic Medium',sans-serif",dark:1,fx:'crawl',eng:'stars',boot:'crawl',snd:'soft',m:34,cy:.7,mul:1.7,ph:'Chapter one. The blank page.'},
  {id:'adv',a:1,name:'Adventure',post:'crt',bg:'#05040f',ink:'#ffd25a',muted:'#8f7fc0',line:'#1d1640',accent:'#ffd25a',font:"'Pixelify Sans','VT323',monospace",dark:1,fx:'adv',eng:'adv',snd:'chip',cy:.22,mul:1.1,ph:'Hmm. Where do I start?'},
  {id:'isle',a:1,name:'Castaway',post:'crt',bg:'#6ec6ff',ink:'#ffffff',muted:'#e6f4ff',line:'#ffffff55',accent:'#ffd25a',font:"'Pixelify Sans','VT323',monospace",dark:0,fx:'isle',eng:'isle',snd:'soft',cy:.24,mul:1.05,amb:'sea',ph:'Day one on the island.'},
+ {id:'ttx',a:1,post:'crt',name:'Teletext',bg:'#000000',ink:'#ffffff',muted:'#00d8d8',line:'#1c1c1c',accent:'#ffff00',barbg:'#000000',barink:'#ffffff',font:"'VT323',monospace",dark:1,fx:'ttx',th:'ttx',deco:'ttx',boot:'ttx',snd:'crt',cy:.5,mul:1.3,m:40,lh:1.3,ph:'Page 101. Start typing.'},
+ {id:'pocket',a:1,name:'Pocket console',bg:'#9bbc0f',ink:'#0f380f',muted:'#306230',line:'#8bac0f',accent:'#0f380f',frame:'#5d6070',font:"'Press Start 2P','VT323',monospace",dark:0,fx:'lcd',th:'pocket',deco:'pocket',boot:'pocket',snd:'chip',mul:.72,m:40,lh:2.1,ph:'PRESS START'},
+ {id:'watch',a:1,name:'Digital watch',bg:'#b7bdac',ink:'#1d211b',muted:'#5f6658',line:'#a3a998',accent:'#1d211b',frame:'#141414',font:"'DSEG14 Classic',monospace",dark:0,fx:'watch',th:'watch',deco:'watch',boot:'watch',snd:'watch',cy:.56,mul:.9,m:36,lh:1.8,ph:'ALARM 07:00'},
  {id:'eink',a:1,name:'E-ink',bg:'#e6e5e0',ink:'#1e1e1e',muted:'#77776f',line:'#cbcac4',accent:'#1e1e1e',font:"'Literata',Georgia,serif",dark:0,fx:'eink',snd:'soft',ph:'Start writing.'}
 ];
 const TH=id=>THEMES.find(t=>t.id===id);
@@ -655,10 +712,10 @@ const GROUPS=[
  ['True focus','Still and calm. Nothing moves.',['auto','paper','moss','night','dusk','eink','void','white','dim']],
  ['Design classics','Layouts and principles from graphic design history. Still and calm.',['swiss','bauhaus','canon','ma','manu']],
  ['Paper and ink','The feel of a real page.',['type','hand','dot']],
- ['Old screens','Phosphor glow and chunky pixels.',['crt','green','blue','amiga','apple','c64','zx','st','ship','shelter','scope']],
+ ['Old screens','Phosphor glow and chunky pixels.',['crt','green','blue','amiga','apple','c64','zx','st','ttx','watch','ship','shelter','scope']],
  ['Moody worlds','Gentle motion around the page.',['lofi','snow','noir','rainy','spirit','lore']],
  ['Old software','Chat windows and players you remember.',['msn','pager','irc','amp']],
- ['Games and screensavers','Someone lives behind your words.',['pix','adv','isle','crawl']],
+ ['Games and screensavers','Someone lives behind your words.',['pix','pocket','adv','isle','crawl']],
  ['Not really distraction-free','For fun. Things will move.',['rain','psy','trails','vapor']]];
 const ORDER=GROUPS.flatMap(g=>g[2]).filter(id=>id!=='auto');
 function stepTheme(d){const cur=ORDER.indexOf(pickTheme().id);const id=ORDER[(cur+d+ORDER.length)%ORDER.length];S.theme=id;viewGroup=groupOf(id);applyLook(true);
@@ -706,7 +763,7 @@ function applyLook(switched){
   st.setProperty('--glow',t.glow||'255,255,255');st.setProperty('--barbg',t.barbg||t.ink);st.setProperty('--barink',t.barink||t.bg);
   if(t.frame){root.dataset.frame='1';st.setProperty('--framec',t.frame)}else delete root.dataset.frame;
   for(const k of['band','hole','perf','rule'])st.setProperty('--'+k,t[k]||'transparent');
-  st.colorScheme=t.dark?'dark':'light';root.dataset.fx=t.fx||'';root.dataset.th=t.plain?'plain':(t.th||t.id);root.dataset.plain=t.plain?'1':'';root.dataset.post=t.post||'';ed.placeholder=t.ph||'Start writing.';
+  st.colorScheme=t.dark?'dark':'light';root.dataset.fx=t.fx||'';root.dataset.th=t.plain?'plain':(t.th||t.id);root.dataset.plain=t.plain?'1':'';root.dataset.seg=/DSEG/.test(t.font)?'1':'';root.dataset.post=t.post||'';ed.placeholder=t.ph||'Start writing.';
   document.querySelectorAll('.fxrow').forEach(r=>r.hidden=!t.fx);
   $('#lBoot').parentNode.hidden=!t.boot;
   $('#tBoot').setAttribute('aria-pressed',S.boot);$('#tAmb').setAttribute('aria-pressed',S.amb);$('#ambRow').hidden=!t.amb;if(typeof ambSync==='function'&&changed)setTimeout(ambSync);$('#tSnd').setAttribute('aria-pressed',S.snd);
@@ -728,10 +785,44 @@ function applyLook(switched){
   $('#bRead').title=({type:'Read it back',rapid:'Rapid read',aloud:'Read aloud'})[S.rm]+' (Ctrl+Alt+R)';
   if(typeof REV!=='undefined'&&REV.on)setTimeout(renderRev,60);
   if(typeof styleTerms==='function')setTimeout(styleTerms,30);
+  if(typeof decoSync==='function')decoSync();
   $('#rFx').value=S.fx;$('#rSize').value=S.size;$('#rM').value=S.m;$('#rLh').value=S.lh;$('#nGoal').value=S.goal;
   $('#tTw').setAttribute('aria-pressed',S.tw);$('#tFade').setAttribute('aria-pressed',S.fade);
   LS.set('susd.s',S);
 }
+/* ---------- theme furniture (Teletext page, Pocket console bezel, Digital watch face) ---------- */
+var decoK='',decoT=0,wLightT=0;
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function decoHTML(k){
+  if(k==='ttx')return['<div class="ttxh"><span>P101  SUSFAX 101</span><span><span data-d></span> <span class="s" data-t></span></span></div><div class="ttxb"><i class="mos"></i><b data-title></b><span class="sus">sus</span></div><div class="ttxf"><button data-go="menu" style="color:#ff3030">Menu</button><button data-go="themes" style="color:#30ff30">Themes</button><button data-go="export" style="color:#ffff30">Export</button><button data-go="keys" style="color:#30ffff">Keys</button></div>',''];
+  if(k==='pocket')return['<div class="lcd"></div>','<div class="pstripe"><span>SUS POCKET \u00b7 FOUR SHADES OF GREEN</span></div><i class="led"></i><small class="ledl">BATTERY</small>'];
+  if(k==='watch')return['<div class="wtime"><div class="wl"><span data-wd></span><span data-wn></span></div><div class="wbig"><i>88:88</i><b data-wt></b></div><div class="wsec"><i>88</i><b data-ws></b></div></div><div class="wlight"></div>','<button class="wbtn wlt" data-go="light" title="Light (Ctrl+L)">LIGHT</button><span class="wtop">ALARM CHRONOGRAPH</span><button class="wbtn wmode" data-go="mode" title="12 or 24 hour">MODE</button><span class="wres">WATER <b>WR</b> RESIST</span><span class="wr">ALARM ON\u00b7OFF<br>24HR</span>'];
+  return['',''];
+}
+function decoSync(){
+  const t=pickTheme(),k=t.plain?'':(t.deco||'');
+  if(k!==decoK){decoK=k;const[a,b]=decoHTML(k);$('#deco').innerHTML=a;$('#decoB').innerHTML=b;$('#deco').classList.toggle('on',!!k);$('#decoB').classList.toggle('on',!!k);
+    clearInterval(decoT);root.classList.remove('lit');if(k)decoT=setInterval(decoTick,1000)}
+  if(k)decoTick();
+}
+function decoTick(){
+  if(!decoK)return;const d=new Date(),p=n=>String(n).padStart(2,'0'),q=s=>$('#deco').querySelector(s);
+  if(decoK==='ttx'){
+    q('[data-d]').textContent=`${DAYS[d.getDay()]} ${p(d.getDate())} ${MONS[d.getMonth()]}`;q('[data-t]').textContent=`${p(d.getHours())}:${p(d.getMinutes())}/${p(d.getSeconds())}`;
+    let nm='sus';try{const tt=active();if(tt)nm=tabName(tt)}catch(e){}q('[data-title]').textContent=nm.toUpperCase();
+  }else if(decoK==='watch'){
+    const h=S.h24?d.getHours():(d.getHours()%12||12);
+    q('[data-wd]').textContent=['SU','MO','TU','WE','TH','FR','SA'][d.getDay()];q('[data-wn]').textContent=(d.getDate()<10?'!':'')+d.getDate();
+    q('[data-wt]').textContent=(h<10?'!':'')+h+':'+p(d.getMinutes());q('[data-ws]').textContent=p(d.getSeconds());
+  }
+}
+function watchLight(){if(decoK!=='watch'){toast('Only the Digital watch has a light');return}root.classList.add('lit');clearTimeout(wLightT);wLightT=setTimeout(()=>root.classList.remove('lit'),3000)}
+function wbeep(f=4000,d=.09,g=.05){if(!S.snd)return;try{const a=ac(),t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.setValueAtTime(0,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function ding(){if(!S.snd)return;try{const a=ac(),t=a.currentTime;for(const[f,s,d]of[[987.8,0,.08],[1975.5,.08,.6]]){const o=a.createOscillator(),v=a.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.05,t+s);v.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(v).connect(a.destination);o.start(t+s);o.stop(t+s+d+.02)}}catch(e){}}
+function decoGo(e){const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();const g=b.dataset.go;
+  if(g==='menu')openPanel($('#drawer'));else if(g==='themes')openPanel($('#pTheme'));else if(g==='export')openPanel($('#pExport'));else if(g==='keys')openKeys();
+  else if(g==='light'){wbeep(3200,.03);watchLight()}else if(g==='mode'){S.h24=!S.h24;LS.set('susd.s',S);wbeep();decoTick();toast(S.h24?'24-hour time':'12-hour time')}}
+for(const id of['#deco','#decoB']){$(id).addEventListener('pointerdown',e=>{if(e.target.closest('[data-go]'))e.preventDefault()});$(id).addEventListener('click',decoGo)}
 const GSHORT=['Focus','Design','Paper','Old screens','Moody','Old software','Games','Wild'];
 function groupOf(id){return Math.max(0,GROUPS.findIndex(g=>g[2].includes(id)))}
 function renderThemes(sw,AUTO){
@@ -805,7 +896,7 @@ const KEYS=[
  ['Terminals',[['Ctrl ` or Ctrl Shift T','New terminal'],['Ctrl Shift N / O / W','New file, open, close tab (while in a terminal)'],['Ctrl Shift F','Search the terminal'],['Ctrl C','Copy if text is selected, otherwise stop the command'],['Ctrl Shift C','Copy'],['Ctrl V','Paste']]],
  ['Find and replace',[['Ctrl F','Find'],['Ctrl H','Find and replace'],['Enter / Shift Enter','Next or previous match'],['Ctrl Enter','Replace all (in the replace box)'],['Alt C / Alt W / Alt R','Match case, whole words, regular expression'],['Esc','Close find']]],
  ['Text and page',[['Ctrl = / Ctrl −','Bigger or smaller text (or Ctrl + mouse wheel)'],['Ctrl 0','Default text size'],['Ctrl ] / Ctrl [','Longer or shorter lines'],['Ctrl Shift ] / [','More or less line spacing'],['Ctrl Alt A','Change paragraph alignment'],['Tab','Insert a tab'],['# Heading','Becomes a heading in Word']]],
- ['Themes',[['Ctrl Alt → / ←','Next or previous theme'],['Ctrl Alt PgDn / PgUp','Jump to the next or previous theme group'],['Ctrl Alt T','Text only: this theme’s lettering and background, nothing else'],['Ctrl Alt X','Screen effects on or off'],['Ctrl Alt U','Start-up screen on or off'],['Ctrl Alt K','Key sounds on or off'],['Ctrl Alt B','Ambience on or off'],['Ctrl / or Ctrl ,','Appearance and settings']]],
+ ['Themes',[['Ctrl Alt → / ←','Next or previous theme'],['Ctrl Alt PgDn / PgUp','Jump to the next or previous theme group'],['Ctrl Alt T','Text only: this theme’s lettering and background, nothing else'],['Ctrl Alt X','Screen effects on or off'],['Ctrl Alt U','Start-up screen on or off'],['Ctrl Alt K','Key sounds on or off'],['Ctrl Alt B','Ambience on or off'],['Ctrl L','Digital watch: press the light'],['Ctrl / or Ctrl ,','Appearance and settings']]],
  ['Writing and reading',[['Esc','Show or hide the controls (in files)'],['Ctrl Alt H','Hide controls while I type: on or off'],['Ctrl Alt C','Keep the line I’m on centred: on or off'],['Ctrl Alt R','Read it back. Space pauses, any other key stops'],['Ctrl Alt M','Switch reader: type out, rapid, aloud'],['Ctrl Alt E','Revise mode on or off'],['Ctrl Alt D','Dictate']]],
  ['Export and window',[['Ctrl E','Export menu, then W, T, M or C'],['Ctrl Shift E','Export as Word straight away'],['F11','Full screen'],['Ctrl Shift U','Check for updates'],['F1 or Ctrl Shift /','This list']]]];
 function renderKeys(){const q=($('#kq').value||'').toLowerCase().trim();
@@ -885,6 +976,7 @@ addEventListener('keydown',e=>{
   else if(mod&&!e.altKey&&(e.key==='-'||e.key==='_')){e.preventDefault();setSize(S.size-1)}
   else if(mod&&!e.altKey&&e.key==='0'){e.preventDefault();setSize(innerWidth<600?19:20)}
   else if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();togglePlain()}
+  else if(mod&&!e.altKey&&!e.shiftKey&&k==='l'&&!isTerm()){e.preventDefault();watchLight()}
   else if(e.ctrlKey&&e.altKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();stepTheme(e.key==='ArrowRight'?1:-1)}
   else if(e.ctrlKey&&e.altKey&&k==='a'){e.preventDefault();cycleAlign()}
   else if(e.ctrlKey&&e.altKey&&k==='r'){e.preventDefault();readToggle()}
@@ -963,6 +1055,21 @@ async function boot(kind){
   }
   const tape=async(ms,c1,c2)=>{const f=$('#frame'),end=performance.now()+ms;while(performance.now()<end&&ok()){const h=2+Math.random()*8;f.style.background=`repeating-linear-gradient(${c1} 0 ${h}px,${c2} ${h}px ${h*2}px)`;f.style.backgroundPosition=`0 ${Math.random()*40|0}px`;
       if(S.snd)try{const a=ac();burst(a.currentTime,{freq:rnd(2000,5000),q:3,gain:.08,rate:1.8})}catch(e){}await sl(55)}f.style.background=''};
+  if(kind==='ttx'){
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    b.innerHTML=`<div class="ttxboot">P101  SUSFAX <span class="cn">100</span>  ${DAYS[d.getDay()]} ${p(d.getDate())} ${MONS[d.getMonth()]} <span class="s">${p(d.getHours())}:${p(d.getMinutes())}/${p(d.getSeconds())}</span></div>`;
+    const cn=b.querySelector('.cn');for(let i=0;i<24;i++){if(!ok())return;cn.textContent=String(100+Math.floor(Math.random()*799));await sl(65)}
+    cn.textContent='101';await sl(380);if(ok())endBoot();return;
+  }
+  if(kind==='pocket'){
+    b.innerHTML='<div class="pboot"><b>sus</b></div>';const w=b.querySelector('b');
+    w.animate([{transform:'translateY(-42vh)'},{transform:'translateY(0)'}],{duration:2300,easing:'steps(46,end)',fill:'forwards'});
+    await sl(2400);if(!ok())return;ding();await sl(1000);if(ok())endBoot();return;
+  }
+  if(kind==='watch'){
+    b.innerHTML='<div class="wboot">88:88</div>';await sl(800);if(!ok())return;wbeep(4000,.12);
+    const d=new Date(),h=S.h24?d.getHours():(d.getHours()%12||12);b.firstChild.textContent=(h<10?'!':'')+h+':'+String(d.getMinutes()).padStart(2,'0');await sl(900);if(ok())endBoot();return;
+  }
   if(kind==='crawl'){
     b.innerHTML='<div class="crawl1">Not so long ago, on a blank page<br>not far from here\u2026</div>';await sl(3300);if(!ok())return;
     b.innerHTML='';const d=document.createElement('div');d.className='crawl2';d.textContent=docTitle();b.appendChild(d);await sl(3200);if(ok())endBoot();return;
@@ -1042,6 +1149,7 @@ function click(heavy,enter){
     if(p==='type'){
       burst(t,{freq:heavy?520:900,q:1.2,gain:heavy?.9:.7,rate:heavy?.6:.8});burst(t+.012,{freq:3800,q:2,gain:.18});
       if(enter){for(let i=0;i<9;i++)burst(t+.05+i*.022,{freq:1400+i*160,q:3,gain:.12,rate:1.4});burst(t+.27,{freq:380,q:1,gain:.9,rate:.5});bell(t+.06)}
+    }else if(p==='watch'){if(enter)wbeep(4000,.1);else wbeep(3400,.012,.025)
     }else if(p==='chip'){chip(enter?1:0)
     }else if(p==='ship'){burst(t,{freq:heavy?900:1500,q:1.4,gain:heavy?.5:.3,rate:heavy?.7:1});if(enter){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=1320;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)}
     }else if(p==='pen'){
@@ -2022,6 +2130,7 @@ function makeTA(){const ta=document.createElement('textarea');ta.className='ed';
 /* ---------- tab bar ---------- */
 function renderTabs(){
   $('#tabs').innerHTML=TABS.map(t=>`<div class="tab${t.id===cur?' on':''}${t.dirty?' dirty':''}${t.kind==='term'?' term':''}" role="tab" aria-selected="${t.id===cur}" data-tab="${t.id}" title="${esc(t.path||t.title||'')}"><span class="tn">${esc(tabName(t))}</span><i class="dot"></i><button class="tx" data-close="${t.id}" aria-label="Close tab">\u00d7</button></div>`).join('');
+  if(decoK==='ttx')decoTick();
   const on=$('#tabs .tab.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
   const t=active();invoke('set_title',{title:t?`${tabName(t)}${t.dirty?' \u2022':''} \u2014 sus`:'sus'}).catch(()=>{});
   $('#sync').textContent=t?(t.kind==='term'?(t.dead?'Process ended':'Terminal'):(t.path||'Not saved yet')):'';
@@ -2100,7 +2209,7 @@ const MONO=/Mono|VT323|Courier|Sixtyfour|Consolas|monospace/;
 function termFont(t){return MONO.test(t.font)&&!/Pixelify/.test(t.font)?t.font+",'Cascadia Mono',Consolas,monospace":"'Cascadia Mono','Cascadia Code',Consolas,'Courier New',monospace"}
 const mixHex=(a,b,f)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')};
 function termTheme(){
-  const t=pickTheme(),ink=t.ink,bg=t.bg,acc=t.accent,mono=baseTheme().fx==='crt'||['scope','dim','void','eink','white','rain','green'].includes(t.id);
+  const t=pickTheme(),ink=t.ink,bg=t.bg,acc=t.accent,mono=baseTheme().fx==='crt'||['scope','dim','void','eink','white','rain','green','pocket','watch'].includes(t.id);
   const base={background:'#00000000',foreground:ink,cursor:acc,cursorAccent:bg,selectionBackground:mixHex(bg,acc,.45)+'99'};
   if(mono){const d=mixHex(bg,ink,.55),b=ink,dim=mixHex(bg,ink,.75);return{...base,black:mixHex(bg,ink,.25),red:d,green:dim,yellow:b,blue:d,magenta:dim,cyan:dim,white:dim,brightBlack:mixHex(bg,ink,.45),brightRed:b,brightGreen:b,brightYellow:b,brightBlue:b,brightMagenta:b,brightCyan:b,brightWhite:b}}
   const L=!t.dark,M=(c)=>L?mixHex(c,'#000000',.25):c;
