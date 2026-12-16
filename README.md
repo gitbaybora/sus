@@ -4,14 +4,20 @@ A distraction-free writing app with analog themes, now as a Windows app with tab
 
 ## Getting the app
 
-Download the installer from the latest [release](https://github.com/gitbaybora/sus/releases/latest) (`sus_x.y.z_x64-setup.exe`) and run it. Windows may warn that the app is unrecognised (it isn't code-signed with a Microsoft certificate): choose **More info → Run anyway**.
+Download from the latest [release](https://github.com/gitbaybora/sus/releases/latest).
 
-After that, sus updates itself. It checks for a new release when it starts and every few hours, and asks before installing. You can also check from the menu (**Check for updates**, or Ctrl Shift U).
+**Windows:** run `sus_x.y.z_x64-setup.exe`. Windows may warn that the app is unrecognised (it isn't code-signed with a Microsoft certificate): choose **More info → Run anyway**.
+
+**Mac (Apple silicon and Intel):** open `sus_x.y.z_universal.dmg` and drag sus into Applications. The app isn't notarised by Apple, so the first time you open it macOS will refuse. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to sus. (Or in Terminal: `xattr -cr /Applications/sus.app`.) You only need to do this once.
+
+After that, sus updates itself. It checks for a new release when it starts and every few hours, and asks before installing. You can also check from the menu (**Check for updates**, Ctrl Shift U, or ⌘⇧U on a Mac).
+
+On a Mac, shortcuts use ⌘ where Windows uses Ctrl (and ⌃⌥ for the Ctrl Alt ones), terminals open your login shell (zsh by default), and ⌘N / ⌘O / ⌘W work in terminal tabs too.
 
 ## Releasing an update
 
 1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, and write what changed in `RELEASE_NOTES.md`.
-2. Push to `main`. The **Build Windows app** action sees a version with no release yet, signs the build and publishes the release with `latest.json`, which installed apps read. (Pushes that don't change the version just make a test build.)
+2. Push to `main`. The **Build sus** action builds Windows and Mac, sees a version with no release yet, signs the build and publishes the release with `latest.json`, which installed apps read. (Pushes that don't change the version just make a test build.)
 
 Signing needs two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep a copy of both somewhere safe: without them, installed copies can't be updated.
 

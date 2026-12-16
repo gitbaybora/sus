@@ -648,6 +648,12 @@ body.termon #terms{display:block}
 
 
 <script>
+/* Mac: Cmd stands in for Ctrl, and Option changes e.key (Option+T is †), so read letters from e.code */
+var MAC=/Mac/.test(navigator.platform||navigator.userAgent);
+function keyOf(e){if(e.altKey&&/^Key[A-Z]$/.test(e.code))return e.code.slice(3).toLowerCase();if(e.altKey&&/^Digit\d$/.test(e.code))return e.code.slice(5);return(e.key||'').toLowerCase()}
+function macify(x){if(!MAC)return x;return x.replace(/Ctrl\+Alt\+/g,'\u2303\u2325').replace(/Ctrl\+Shift\+/g,'\u2318\u21e7').replace(/Ctrl\+`/g,'\u2303`').replace(/Ctrl\+/g,'\u2318').replace(/Alt\+/g,'\u2325').replace(/\bF11\b/g,'\u2303\u2318F')}
+const MACKEYS={'Ctrl Tab / Ctrl Shift Tab':'\u2303Tab / \u2303\u21e7Tab','Ctrl PgDn / PgUp':'\u2303PgDn / PgUp','Ctrl ` or Ctrl Shift T':'\u2303` or \u2318T','Ctrl Shift N / O / W':'\u2318N / O / W','Ctrl Shift F':'\u2318F','Ctrl C':'\u2303C','Ctrl Shift C':'\u2318C','F11':'\u2303\u2318F'};
+function keyLabel(k){if(!MAC)return k;if(MACKEYS[k])return MACKEYS[k];return k.replace(/Ctrl Alt /g,'\u2303\u2325').replace(/Ctrl Shift /g,'\u2318\u21e7').replace(/Ctrl /g,'\u2318').replace(/Alt /g,'\u2325').replace(/Shift /g,'\u21e7').replace(/ \/ Ctrl /g,' / \u2318')}
 {
 const $=s=>document.querySelector(s);
 let ed=$('#ed');const EDS=$('#eds');function edOn(t,f,o){EDS.addEventListener(t,e=>{if(e.target===ed)f(e)},t==='scroll'?true:o)}
@@ -832,6 +838,8 @@ function renderThemes(sw,AUTO){
   $('#themes').innerHTML=`<p class="gd">${d}</p><div class="themes">${ids.map(id=>id==='auto'?AUTO:TH(id)).filter(Boolean).map(sw).join('')}</div>`;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyLook());
+if(MAC){for(const el of document.querySelectorAll('[title]'))el.title=macify(el.title);
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode())if(/Ctrl|F11/.test(n.nodeValue))n.nodeValue=macify(n.nodeValue.replace(/Ctrl Alt /g,'Ctrl+Alt+').replace(/Ctrl Shift /g,'Ctrl+Shift+').replace(/Ctrl ([^ ])/g,'Ctrl+$1'))}
 new MutationObserver(()=>applyLook()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---------- documents (desktop: tabs, see below) ---------- */
@@ -900,7 +908,7 @@ const KEYS=[
  ['Writing and reading',[['Esc','Show or hide the controls (in files)'],['Ctrl Alt H','Hide controls while I type: on or off'],['Ctrl Alt C','Keep the line I’m on centred: on or off'],['Ctrl Alt R','Read it back. Space pauses, any other key stops'],['Ctrl Alt M','Switch reader: type out, rapid, aloud'],['Ctrl Alt E','Revise mode on or off'],['Ctrl Alt D','Dictate']]],
  ['Export and window',[['Ctrl E','Export menu, then W, T, M or C'],['Ctrl Shift E','Export as Word straight away'],['F11','Full screen'],['Ctrl Shift U','Check for updates'],['F1 or Ctrl Shift /','This list']]]];
 function renderKeys(){const q=($('#kq').value||'').toLowerCase().trim();
-  $('#keyList').innerHTML=KEYS.map(([g,rows])=>{const r=rows.filter(([k,l])=>!q||(k+' '+l+' '+g).toLowerCase().includes(q));return r.length?`<h3>${g}</h3><div class="keys">${r.map(([k,l])=>`<kbd>${esc(k)}</kbd><span>${esc(l)}</span>`).join('')}</div>`:''}).join('')||'<p class="note">No shortcut matches that.</p>'}
+  $('#keyList').innerHTML=KEYS.map(([g,rows])=>{const r=rows.filter(([k,l])=>!q||(k+' '+keyLabel(k)+' '+l+' '+g).toLowerCase().includes(q));return r.length?`<h3>${g}</h3><div class="keys">${r.map(([k,l])=>`<kbd>${esc(keyLabel(k))}</kbd><span>${esc(MAC?(k==='Ctrl C'?'Stop the running command':l.replace('(while in a terminal)','(in terminals too)')):l)}</span>`).join('')}</div>`:''}).join('')||'<p class="note">No shortcut matches that.</p>'}
 function openKeys(){$('#kq').value='';renderKeys();openPanel($('#pKeys'));if(!touch)setTimeout(()=>$('#kq').focus(),50)}
 function flip(k,label){S[k]=!S[k];applyLook();toast(label+(S[k]?' on':' off'))}
 function stepGroup(d){const g=(groupOf(baseTheme().id)+d+GROUPS.length)%GROUPS.length;const id=GROUPS[g][2].find(x=>x!=='auto');S.theme=id;viewGroup=g;applyLook(true);toast(TH(id).name+' \u00b7 '+GROUPS[g][0])}
@@ -941,21 +949,21 @@ function immersive(){const on=!body.classList.contains('imm');body.classList.tog
 $('#reveal').addEventListener('pointerdown',()=>{if(body.classList.contains('imm')){body.classList.remove('imm')}});
 
 addEventListener('keydown',e=>{
-  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  const mod=e.ctrlKey||e.metaKey,k=keyOf(e);
   if(e.key==='Escape'){if(panels.some(p=>p.classList.contains('open')))closePanels();else if(FIND.on)closeFind();else if(!isTerm())writing(!body.classList.contains('w'));return}
   if(mod&&k==='s'){e.preventDefault();saveTab(active(),e.shiftKey)}
-  else if(mod&&(k==='n'&&(!isTerm()||e.shiftKey))){e.preventDefault();newFile()}
-  else if(mod&&(k==='o'&&!e.altKey&&(!isTerm()||e.shiftKey))){e.preventDefault();openDialog()}
-  else if(mod&&(k==='w'&&(!isTerm()||e.shiftKey))){e.preventDefault();closeTab(cur)}
-  else if(mod&&(k==='t'&&e.shiftKey)||(mod&&e.key==='`')){e.preventDefault();newTerm()}
+  else if(mod&&(k==='n'&&(!isTerm()||e.shiftKey||e.metaKey))){e.preventDefault();newFile()}
+  else if(mod&&(k==='o'&&!e.altKey&&(!isTerm()||e.shiftKey||e.metaKey))){e.preventDefault();openDialog()}
+  else if(mod&&(k==='w'&&(!isTerm()||e.shiftKey||e.metaKey))){e.preventDefault();closeTab(cur)}
+  else if(mod&&(k==='t'&&(e.shiftKey||MAC&&e.metaKey&&!e.altKey))||(mod&&e.key==='`')){e.preventDefault();newTerm()}
   else if(e.ctrlKey&&e.key==='Tab'){e.preventDefault();cycleTab(e.shiftKey?-1:1)}
   else if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();cycleTab(e.key==='PageDown'?1:-1)}
   else if(mod&&!e.altKey&&/^[1-9]$/.test(e.key)&&!isTerm()){e.preventDefault();const t=e.key==='9'?TABS[TABS.length-1]:TABS[+e.key-1];t&&activate(t.id)}
-  else if(mod&&!e.altKey&&k==='f'&&(!isTerm()||e.shiftKey)){e.preventDefault();openFind(false)}
+  else if(mod&&!e.altKey&&!(e.metaKey&&e.ctrlKey)&&k==='f'&&(!isTerm()||e.shiftKey||e.metaKey)){e.preventDefault();openFind(false)}
   else if(mod&&!e.altKey&&k==='h'&&!isTerm()){e.preventDefault();openFind(true)}
   else if(mod&&e.shiftKey&&k==='e'){e.preventDefault();exportAs('docx')}
   else if(e.key==='F1'||(mod&&e.shiftKey&&(e.key==='?'||e.code==='Slash'))){e.preventDefault();openKeys()}
-  else if(e.key==='F11'){e.preventDefault();$('#bFull').click()}
+  else if(e.key==='F11'||(MAC&&e.metaKey&&e.ctrlKey&&k==='f')){e.preventDefault();$('#bFull').click()}
   else if(mod&&!e.altKey&&(k==='/'||k===',')){e.preventDefault();openPanel($('#pTheme'))}
   else if(mod&&!e.altKey&&!e.shiftKey&&k==='e'&&!isTerm()){e.preventDefault();openPanel($('#pExport'))}
   else if(mod&&e.shiftKey&&!e.altKey&&k==='u'){e.preventDefault();checkUpdate(true)}
@@ -2243,10 +2251,11 @@ async function newTerm(sh){
   try{await document.fonts.load(`${termFontSize()}px ${termFont(pickTheme()).split(',')[0]}`)}catch(e){}
   term.open(el);try{term.loadAddon(new CanvasAddon.CanvasAddon())}catch(e){}activate(id);
   term.attachCustomKeyEventHandler(e=>{
-    if(e.type!=='keydown')return true;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+    if(e.type!=='keydown')return true;const k=keyOf(e),c=e.ctrlKey||e.metaKey;
     if(c&&!e.shiftKey&&k==='c'&&term.hasSelection()){navigator.clipboard.writeText(term.getSelection()).catch(()=>{});term.clearSelection();return false}
     if(c&&k==='v'){e.preventDefault();navigator.clipboard.readText().then(s=>s&&term.paste(s)).catch(()=>{});return false}
     if(c&&e.shiftKey&&k==='c'){navigator.clipboard.writeText(term.getSelection()).catch(()=>{});return false}
+    if(MAC&&e.metaKey){if(k==='c'||k==='a')return k==='a'?(term.selectAll(),false):false;return false}
     if(c&&e.shiftKey&&['t','w','n','o','f','p'].includes(k))return false;
     if(c&&(k==='tab'||k==='pageup'||k==='pagedown'||k==='`'||k==='/'))return false;
     if(e.ctrlKey&&e.altKey&&['arrowleft','arrowright','r','e','o','t','x','u','k','b','c','h','m','d','a','pageup','pagedown'].includes(k))return false;
@@ -2314,7 +2323,7 @@ function openTermFind(){$('#pFind').classList.add('open','tfind');$('#pFind').cl
 $('#fq').addEventListener('input',()=>{if($('#pFind').classList.contains('tfind')){const t=active();t&&t.srch.findNext($('#fq').value,{incremental:true});return}renderFind(true)});
 $('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if($('#pFind').classList.contains('tfind')){const t=active();e.shiftKey?t.srch.findPrevious($('#fq').value):t.srch.findNext($('#fq').value);return}findStep(e.shiftKey?-1:1)}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endFind()}});
-$('#pFind').addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey){const b={c:'#fCase',w:'#fWord',r:'#fRe'}[e.key.toLowerCase()];if(b){e.preventDefault();$(b).click()}}});
+$('#pFind').addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey){const b={c:'#fCase',w:'#fWord',r:'#fRe'}[keyOf(e)];if(b){e.preventDefault();$(b).click()}}});
 $('#fr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(e.ctrlKey||e.metaKey)?replaceAll():replaceOne()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endFind()}});
 function endFind(){if($('#pFind').classList.contains('tfind')){$('#pFind').classList.remove('open','tfind');const t=active();t&&t.term.focus();return}closeFind()}
 $('#fNext').onclick=()=>{if($('#pFind').classList.contains('tfind')){active().srch.findNext($('#fq').value);return}findStep(1)};
@@ -2371,7 +2380,7 @@ listen('tauri://drag-drop',async e=>{for(const p of(e.payload&&e.payload.paths)|
 listen('close-requested',()=>{saveLocal();invoke('quit_now').catch(()=>{})});
 /* ---------- updates: the app checks GitHub Releases, quietly, at start and every 6 hours ---------- */
 let VER='',UPD={busy:false,skip:LS.get('susd.skipver','')};
-invoke('app_version').then(v=>{VER=v;$('#verNote').textContent='sus '+v+' \u00b7 Ctrl+Shift+U'}).catch(()=>{});
+invoke('app_version').then(v=>{VER=v;$('#verNote').textContent=macify('sus '+v+' \u00b7 Ctrl+Shift+U')}).catch(()=>{});
 async function checkUpdate(manual){
   if(UPD.busy)return;UPD.busy=true;if(manual)toast('Checking for updates\u2026');
   try{const u=await invoke('check_update');

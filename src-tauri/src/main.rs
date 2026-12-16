@@ -70,7 +70,8 @@ fn list_shells() -> Vec<ShellInfo> {
             out.push(ShellInfo { id: "wsl".into(), name: "WSL".into(), program: "wsl.exe".into() });
         }
     } else {
-        let sh = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into());
+        let fallback = if cfg!(target_os = "macos") { "/bin/zsh" } else { "/bin/bash" };
+        let sh = std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| fallback.into());
         out.push(ShellInfo { id: "default".into(), name: sh.rsplit('/').next().unwrap_or("shell").to_string(), program: sh });
     }
     out
@@ -94,6 +95,13 @@ fn pty_spawn(
         .openpty(PtySize { rows: rows.max(2), cols: cols.max(2), pixel_width: 0, pixel_height: 0 })
         .map_err(|e| e.to_string())?;
     let mut cmd = CommandBuilder::new(&program);
+    if cfg!(unix) {
+        // a login shell, so PATH (Homebrew etc.) matches the user's Terminal app
+        cmd.arg("-l");
+        if std::env::var_os("LANG").is_none() {
+            cmd.env("LANG", "en_US.UTF-8");
+        }
+    }
     let dir = cwd.map(PathBuf::from).filter(|p| p.is_dir()).or_else(home_dir);
     if let Some(d) = dir {
         cmd.cwd(d);
@@ -328,8 +336,59 @@ async fn install_update(app: AppHandle) -> Result<(), String> {
     app.restart();
 }
 
+/* macOS needs a menu bar: the Edit menu is what makes Cmd+C / Cmd+V / Cmd+Z work in the page,
+   and Quit goes through the page so unsaved tabs are kept. There's deliberately no Close Window
+   item, so Cmd+W reaches the page and closes a tab. */
+#[cfg(target_os = "macos")]
+fn mac_menu<R: tauri::Runtime>(app: &AppHandle<R>) -> tauri::Result<tauri::menu::Menu<R>> {
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+    let quit = MenuItem::with_id(app, "quit", "Quit sus", true, Some("CmdOrCtrl+Q"))?;
+    let app_menu = Submenu::with_items(
+        app,
+        "sus",
+        true,
+        &[
+            &PredefinedMenuItem::about(app, Some("About sus"), None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::hide(app, None)?,
+            &PredefinedMenuItem::hide_others(app, None)?,
+            &PredefinedMenuItem::show_all(app, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
+    )?;
+    let edit = Submenu::with_items(
+        app,
+        "Edit",
+        true,
+        &[
+            &PredefinedMenuItem::undo(app, None)?,
+            &PredefinedMenuItem::redo(app, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::cut(app, None)?,
+            &PredefinedMenuItem::copy(app, None)?,
+            &PredefinedMenuItem::paste(app, None)?,
+            &PredefinedMenuItem::select_all(app, None)?,
+        ],
+    )?;
+    let window = Submenu::with_items(
+        app,
+        "Window",
+        true,
+        &[&PredefinedMenuItem::minimize(app, None)?, &PredefinedMenuItem::fullscreen(app, None)?],
+    )?;
+    Menu::with_items(app, &[&app_menu, &edit, &window])
+}
+
 fn main() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(|app| mac_menu(app)).on_menu_event(|app, ev| {
+        if ev.id() == "quit" {
+            let _ = app.emit("close-requested", ());
+        }
+    });
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
