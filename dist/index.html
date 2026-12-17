@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='%23fff'/%3E%3Cpath d='M12 10.6V16.4' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)' fill='%23111'%3E%3Cpath d='M12 9.3C9 7.3 5.5 6.3 2 6.3L3.5 17.3Q7.5 14.8 12 18.3Q16.5 14.8 20.5 17.3L22 6.3C18.5 6.3 15 7.3 12 9.3Z'/%3E%3Cpath d='M9.9 9.8L10.3 5.3L12 7.9L13.7 5.3L14.1 9.8Z'/%3E%3C/g%3E%3C/svg%3E">
 <link href="fonts.css" rel="stylesheet">
 <link href="vendor/xterm.css" rel="stylesheet">
-<script src="vendor/xterm.js"></script><script src="vendor/addon-fit.js"></script><script src="vendor/addon-search.js"></script><script src="vendor/addon-canvas.js"></script>
+<script src="vendor/cm.js"></script><script src="vendor/xterm.js"></script><script src="vendor/addon-fit.js"></script><script src="vendor/addon-search.js"></script><script src="vendor/addon-canvas.js"></script>
 <style>
 /* VOICE: quiet, unhurried, a room with the door closed
    IDEA: a sheet of paper on a desk — the tools sit in a drawer until you reach for them
@@ -32,6 +32,44 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   padding:calc(16vh + env(safe-area-inset-top)) max(calc(var(--bw,0px) + 22px),calc((100% - var(--m)) / 2)) 55vh;
   scrollbar-width:thin;scrollbar-color:var(--line) transparent;transition:color .5s}
 #ed::placeholder{color:var(--muted);opacity:.7}
+/* the writing area is a CodeMirror editor inside a scrolling div that wears all the old textarea styles */
+div.ed{overflow-y:auto;overflow-x:hidden;cursor:text;-webkit-user-select:text;user-select:text}
+.ed .cm-editor{background:transparent;color:inherit;font:inherit;min-height:100%}.ed .cm-editor.cm-focused{outline:none}
+.ed .cm-scroller{overflow:visible!important;font-family:inherit!important;line-height:inherit!important;align-items:flex-start}
+.ed .cm-content{padding:0!important;caret-color:inherit!important;font:inherit;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;min-height:1lh}
+.ed .cm-line{padding:0!important}.ed .cm-placeholder{color:var(--muted);opacity:.7}
+.ed .cm-content ::selection,.ed .cm-content::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+/* styled Markdown: headings, bold, italic and friends. Markers stay in the file, faded on screen */
+.md .ed .md-h1{font-size:1.55em;font-weight:700;line-height:1.25}
+.md .ed .md-h2{font-size:1.3em;font-weight:700;line-height:1.3}
+.md .ed .md-h3{font-size:1.12em;font-weight:700}
+.md .ed .md-h4{font-weight:700}
+.md .ed .md-b{font-weight:700}
+.md .ed .md-i{font-style:italic}
+.md .ed .md-s{text-decoration:line-through;text-decoration-thickness:.08em}
+.md .ed .md-code{font-family:'Courier Prime','Space Mono',Consolas,monospace;font-size:.9em;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:3px}
+.md .ed .md-q{font-style:italic;opacity:.8}
+.md .ed .md-link{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.15em}
+.md .ed .md-mark{opacity:.32}
+.md .ed .md-hr{opacity:.4;letter-spacing:.3em}
+/* fixed-width and pixel fonts keep their grid: headings stay one size, shouted instead */
+.md[data-mono='1'] .ed :is(.md-h1,.md-h2,.md-h3){font-size:1em;text-transform:uppercase}
+.md[data-mono='1'] .ed .md-code{font-family:inherit;font-size:1em}
+.md[data-fx=crt] .ed :is(.md-b,.md-h1,.md-h2,.md-h3){filter:brightness(1.45)}
+.md[data-fx=crt] .ed .md-i{font-style:normal;text-decoration:underline;text-underline-offset:.2em}
+.md[data-th=ttx] .ed .md-b{color:#ffff00;font-weight:400}.md[data-th=ttx] .ed :is(.md-h1,.md-h2,.md-h3){color:#00ffff;font-weight:400}
+.md[data-th=ttx] .ed .md-i{font-style:normal;color:#30ff30}.md[data-th=ttx] .ed .md-q{color:#ff30ff;font-style:normal;opacity:1}
+.md[data-th=pocket] .ed .md-i,.md[data-seg='1'] .ed .md-i{font-style:normal;text-decoration:underline;text-underline-offset:.25em}
+.md[data-th=pocket] .ed .md-b{font-weight:400;-webkit-text-stroke:.5px currentColor}
+.md[data-fx=paper] .ed .md-b{font-weight:inherit;text-shadow:.55px 0 0 currentColor,0 0 .7px rgba(25,20,15,.55)}
+.md[data-fx=apple] .ed .md-b,.md[data-th=apple] .ed .md-b{background:var(--ink);color:var(--bg);font-weight:400}
+/* find and Revise marks, drawn by the editor itself */
+.ed .mk-fl{background:rgba(255,166,0,.3);border-radius:3px}
+.ed .mk-rp{text-decoration:underline wavy rgba(40,110,255,.9);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.ed .mk-pv{text-decoration:underline dotted rgba(170,70,255,.95);text-decoration-thickness:2px;text-underline-offset:4px}
+.ed .mk-ln{background:rgba(255,70,70,.1)}.ed .mk-ln2{background:rgba(255,70,70,.2)}
+.ed .mk-fm{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:2px}
+.ed .mk-fc{background:color-mix(in srgb,var(--accent) 55%,transparent);border-radius:2px;outline:1px solid var(--accent)}
 
 #bar,#foot{position:fixed;left:0;right:0;display:flex;align-items:center;gap:2px;z-index:5;transition:opacity .25s}
 #bar{top:0;padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));
@@ -603,6 +641,7 @@ body.termon #terms{display:block}
   <div class="row" data-for="aloud"><label for="sVoice">Voice</label><select id="sVoice"><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
   <p class="note" id="rsNote"></p>
   <h2>Focus</h2>
+  <div class="row"><span id="lMd">Styled Markdown <small class="note" style="display:block;margin:2px 0 0">Headings, **bold**, *italic*, lists and quotes look the part. Ctrl+Alt+F</small></span><button class="tg" id="tMd" aria-labelledby="lMd"></button></div>
   <div class="row"><span id="lTw">Keep the line I'm on centred</span><button class="tg" id="tTw" aria-labelledby="lTw"></button></div>
   <div class="row"><span id="lFade">Hide controls while I type</span><button class="tg" id="tFade" aria-labelledby="lFade"></button></div>
   <div class="row"><label for="nGoal">Daily word goal</label><input id="nGoal" type="number" min="0" step="50" inputmode="numeric"></div>
@@ -656,7 +695,87 @@ const MACKEYS={'Ctrl Tab / Ctrl Shift Tab':'\u2303Tab / \u2303\u21e7Tab','Ctrl P
 function keyLabel(k){if(!MAC)return k;if(MACKEYS[k])return MACKEYS[k];return k.replace(/Ctrl Alt /g,'\u2303\u2325').replace(/Ctrl Shift /g,'\u2318\u21e7').replace(/Ctrl /g,'\u2318').replace(/Alt /g,'\u2325').replace(/Shift /g,'\u21e7').replace(/ \/ Ctrl /g,' / \u2318')}
 {
 const $=s=>document.querySelector(s);
-let ed=$('#ed');const EDS=$('#eds');function edOn(t,f,o){EDS.addEventListener(t,e=>{if(e.target===ed)f(e)},t==='scroll'?true:o)}
+let ed=$('#ed');const EDS=$('#eds');function edOn(t,f,o){EDS.addEventListener(t,e=>{if(e.target===ed||ed.contains(e.target))f(e)},t==='scroll'?true:o)}
+/* ---------- the editor: CodeMirror dressed as a textarea (value, selectionStart, setSelectionRange…) so the rest of sus doesn't need to know ---------- */
+const CMS=CM.state,CMV=CM.view,CMC=CM.commands,CML=CM.language,MDT=CM.tags;
+const SILENT=CMS.Annotation.define();
+const setMarksFx=CMS.StateEffect.define();
+const marksField=CMS.StateField.define({create:()=>CMV.Decoration.none,update(v,tr){v=v.map(tr.changes);for(const e of tr.effects)if(e.is(setMarksFx))v=e.value;return v},provide:f=>CMV.EditorView.decorations.from(f)});
+const MDSTYLE=CML.HighlightStyle.define([
+  {tag:MDT.heading1,class:'md-h1'},{tag:MDT.heading2,class:'md-h2'},{tag:MDT.heading3,class:'md-h3'},{tag:[MDT.heading4,MDT.heading5,MDT.heading6],class:'md-h4'},
+  {tag:MDT.strong,class:'md-b'},{tag:MDT.emphasis,class:'md-i'},{tag:MDT.strikethrough,class:'md-s'},{tag:MDT.monospace,class:'md-code'},
+  {tag:MDT.quote,class:'md-q'},{tag:[MDT.link,MDT.url],class:'md-link'},{tag:MDT.processingInstruction,class:'md-mark'},{tag:MDT.contentSeparator,class:'md-hr'}]);
+const mdLang=()=>[CM.markdown({base:CM.markdownLanguage,codeLanguages:[],addKeymap:true}),CML.syntaxHighlighting(MDSTYLE)];
+const LANGS=new Set(),ROS=new Map();
+/* formatting: wrap the selection in markers, or take them off again */
+function fmtWrap(v,mk){
+  const tr=v.state.changeByRange(r=>{const d=v.state.doc,L=mk.length,before=d.sliceString(Math.max(0,r.from-L),r.from),after=d.sliceString(r.to,r.to+L);
+    if(before===mk&&after===mk)return{changes:[{from:r.from-L,to:r.from},{from:r.to,to:r.to+L}],range:CMS.EditorSelection.range(r.from-L,r.to-L)};
+    const inner=d.sliceString(r.from,r.to);if(inner.length>=2*L&&inner.startsWith(mk)&&inner.endsWith(mk))return{changes:{from:r.from,to:r.to,insert:inner.slice(L,-L)},range:CMS.EditorSelection.range(r.from,r.to-2*L)};
+    if(r.empty){const w=v.state.wordAt(r.head);if(w)return{changes:[{from:w.from,insert:mk},{from:w.to,insert:mk}],range:CMS.EditorSelection.range(w.from+L,w.to+L)};
+      return{changes:{from:r.from,insert:mk+mk},range:CMS.EditorSelection.cursor(r.from+L)}}
+    return{changes:[{from:r.from,insert:mk},{from:r.to,insert:mk}],range:CMS.EditorSelection.range(r.from+L,r.to+L)}});
+  v.dispatch(v.state.update(tr,{userEvent:'input.format',scrollIntoView:true}));return true}
+function fmtLine(v,pre,re){
+  const d=v.state.doc,lines=new Set();for(const r of v.state.selection.ranges)for(let n=d.lineAt(r.from).number;n<=d.lineAt(r.to).number;n++)lines.add(n);
+  const ls=[...lines].map(n=>d.line(n)),all=ls.every(l=>l.text.startsWith(pre)),ch=[];let k=1;
+  for(const l of ls){const m=l.text.match(re);ch.push({from:l.from,to:l.from+(m?m[0].length:0),insert:all?'':(pre==='1. '?(k++)+'. ':pre)})}
+  v.dispatch({changes:ch,userEvent:'input.format',scrollIntoView:true});return true}
+const LINEPRE=/^(#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|>\s?)/;
+function fmtLink(v){const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to)||'link';const ins=`[${t}](url)`;
+  v.dispatch({changes:{from:r.from,to:r.to,insert:ins},selection:{anchor:r.from+t.length+3,head:r.from+t.length+6},userEvent:'input.format'});return true}
+const FMTKEYS=[
+  {key:'Mod-b',run:v=>fmtWrap(v,'**')},{key:'Mod-i',run:v=>fmtWrap(v,'*')},{key:'Mod-Shift-x',run:v=>fmtWrap(v,'~~')},{key:'Mod-k',run:fmtLink},
+  {key:'Mod-Alt-1',run:v=>fmtLine(v,'# ',LINEPRE)},{key:'Mod-Alt-2',run:v=>fmtLine(v,'## ',LINEPRE)},{key:'Mod-Alt-3',run:v=>fmtLine(v,'### ',LINEPRE)},
+  {key:'Mod-Alt-0',run:v=>fmtLine(v,'',LINEPRE)},{key:'Mod-Shift-8',run:v=>fmtLine(v,'- ',LINEPRE)},{key:'Mod-Shift-7',run:v=>fmtLine(v,'1. ',LINEPRE)},{key:'Mod-Shift-9',run:v=>fmtLine(v,'> ',LINEPRE)}];
+function makeEditor(){
+  const div=document.createElement('div');div.className='ed';
+  const lang=new CMS.Compartment(),ro=new CMS.Compartment();
+  let cd=null;
+  const view=new CMV.EditorView({parent:div,state:CMS.EditorState.create({doc:'',extensions:[
+    CMC.history(),CMV.keymap.of([...FMTKEYS,...CMC.historyKeymap,...CMC.standardKeymap]),
+    CMV.EditorView.lineWrapping,CMV.placeholder('Start writing.'),marksField,
+    lang.of(S.md===false?[]:mdLang()),ro.of(CMS.EditorState.readOnly.of(false)),
+    CMV.EditorView.contentAttributes.of({spellcheck:'true',autocorrect:'on',autocapitalize:'sentences','aria-label':'Your writing','aria-multiline':'true'}),
+    CMV.EditorView.updateListener.of(u=>{
+      if(!u.docChanged||u.transactions.every(tr=>tr.annotation(SILENT)))return;
+      let ins='',del=0;u.changes.iterChanges((a,b,c,d2,t)=>{ins+=t.toString();del+=b-a});
+      const ue=u.transactions.map(tr=>tr.annotation(CMS.Transaction.userEvent)||'').join(' ');
+      const it=/undo/.test(ue)?'historyUndo':/redo/.test(ue)?'historyRedo':ins?(ins==='\n'?'insertLineBreak':/paste/.test(ue)?'insertFromPaste':'insertText'):'deleteContentBackward';
+      queueMicrotask(()=>cd.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:it,data:it==='insertText'?ins:null})));
+    })]})});
+  cd=view.contentDOM;
+  /* the browser's own input events are replaced by the one above, which also covers Enter, Backspace, undo and paste */
+  cd.addEventListener('input',e=>{if(e.isTrusted)e.stopPropagation()});
+  LANGS.add({view,lang});ROS.set(div,{view,ro});
+  const S0=()=>view.state.selection.main,len=()=>view.state.doc.length,cl=n=>Math.max(0,Math.min(len(),n|0));
+  Object.defineProperties(div,{
+    view:{value:view},
+    value:{get:()=>view.state.doc.toString(),set:t=>{t=String(t??'');const r=S0();view.dispatch({changes:{from:0,to:len(),insert:t},selection:{anchor:Math.min(r.anchor,t.length),head:Math.min(r.head,t.length)},annotations:[SILENT.of(true),CMS.Transaction.addToHistory.of(false)]})}},
+    selectionStart:{get:()=>S0().from},selectionEnd:{get:()=>S0().to},
+    readOnly:{get:()=>view.state.readOnly,set:b=>view.dispatch({effects:ro.reconfigure(CMS.EditorState.readOnly.of(!!b))})},
+    spellcheck:{get:()=>true,set:()=>{}},
+  });
+  div.setSelectionRange=(a,b=a)=>view.dispatch({selection:{anchor:cl(a),head:cl(b)}});
+  div.select=()=>view.dispatch({selection:{anchor:0,head:len()}});
+  div.setRangeText=(t,a=S0().from,b=S0().to,mode)=>{a=cl(a);b=cl(b);const end=a+t.length;view.dispatch({changes:{from:a,to:b,insert:t},selection:mode==='end'?{anchor:end}:mode==='select'?{anchor:a,head:end}:undefined,annotations:[SILENT.of(true),CMS.Transaction.addToHistory.of(false)]})};
+  div.insertText=t=>{view.dispatch(view.state.replaceSelection(t),{userEvent:'input.type',scrollIntoView:true})};
+  div.focus=()=>view.focus();div.blur=()=>view.contentDOM.blur();
+  div.remove=()=>{LANGS.forEach(x=>{if(x.view===view)LANGS.delete(x)});ROS.delete(div);view.destroy();Element.prototype.remove.call(div)};
+  /* where a character sits, in the div's own scrolled pixels (what the effects and centring need) */
+  div.cellAt=idx=>{idx=cl(idx);const r=div.getBoundingClientRect();let c=null;try{c=view.coordsAtPos(idx,1)||view.coordsAtPos(idx,-1)}catch(e){}
+    if(c){let w=0;try{const n=idx<len()?view.coordsAtPos(idx+1,-1):null;if(n&&Math.abs(n.top-c.top)<2&&n.left>c.left)w=n.left-c.left}catch(e){}
+      return{x:c.left-r.left,y:c.top-r.top+div.scrollTop,h:Math.max(1,c.bottom-c.top),w:w||parseFloat(getComputedStyle(div).fontSize)*.55}}
+    const b=view.lineBlockAt(idx);return{x:parseFloat(getComputedStyle(div).paddingLeft)||0,y:b.top+view.documentTop-r.top+div.scrollTop,h:b.height,w:10}};
+  /* clicks in the margins land in the text, like a textarea */
+  div.addEventListener('mousedown',e=>{if(e.target!==div||e.button)return;e.preventDefault();const p=view.posAtCoords({x:e.clientX,y:e.clientY},false);view.focus();view.dispatch({selection:{anchor:p??len()}})});
+  return div;
+}
+function setMd(on){S.md=on;for(const {view,lang}of LANGS)view.dispatch({effects:lang.reconfigure(on?mdLang():[])});root.classList.toggle('md',on)}
+function setMarks(list){if(!ed||!ed.view)return;const v=ed.view,n=v.state.doc.length;
+  const ds=[];for(const[a,b,c]of list)if(b>a&&a>=0&&b<=n)ds.push(CMV.Decoration.mark({class:'mk-'+c}).range(a,b));
+  v.dispatch({effects:setMarksFx.of(CMV.Decoration.set(ds,true))})}
+function edInsert(t){if(ed.insertText)ed.insertText(t);else document.execCommand('insertText',false,t)}
 const titleEl=$('#title'),root=document.documentElement,body=document.body;
 const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -793,7 +912,7 @@ function applyLook(switched){
   if(typeof styleTerms==='function')setTimeout(styleTerms,30);
   if(typeof decoSync==='function')decoSync();
   $('#rFx').value=S.fx;$('#rSize').value=S.size;$('#rM').value=S.m;$('#rLh').value=S.lh;$('#nGoal').value=S.goal;
-  $('#tTw').setAttribute('aria-pressed',S.tw);$('#tFade').setAttribute('aria-pressed',S.fade);
+  $('#tTw').setAttribute('aria-pressed',S.tw);$('#tMd').setAttribute('aria-pressed',S.md!==false);root.classList.toggle('md',S.md!==false);root.dataset.mono=/Mono|VT323|Courier|Sixtyfour|Consolas|monospace|Press Start|DSEG|Pixelify|Workbench|DotGothic|Special Elite/.test(t.font)?'1':'';$('#tFade').setAttribute('aria-pressed',S.fade);
   LS.set('susd.s',S);
 }
 /* ---------- theme furniture (Teletext page, Pocket console bezel, Digital watch face) ---------- */
@@ -864,7 +983,7 @@ edOn('input',()=>{
   touchDoc();stats();writing(true);queueCenter();
 });
 edOn('keydown',e=>{
-  if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();document.execCommand('insertText',false,'\t')}
+  if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();edInsert('\t')}
   if(!e.ctrlKey&&!e.metaKey&&(e.key.length===1||e.key==='Enter'||e.key==='Backspace'||e.key==='Tab'))click(e.key===' '||e.key==='Enter'||e.key==='Backspace',e.key==='Enter');
   if(e.key==='Enter'&&root.dataset.fx==='eink')refresh();
 });
@@ -883,6 +1002,7 @@ function queueCenter(){if(S.tw&&!cf)cf=requestAnimationFrame(()=>{cf=0;center()}
 let CELL_OVR=null;
 function cellAt(idx){
   if(isTerm())return CELL_OVR||termCell(active());
+  if(ed.cellAt)return ed.cellAt(idx);
   const cs=getComputedStyle(ed);
   for(const p of['fontFamily','fontSize','fontWeight','fontStyle','fontStretch','fontVariant','fontKerning','fontFeatureSettings','fontVariationSettings','fontOpticalSizing','textRendering','wordBreak','overflowWrap','hyphens','textIndent','textAlign','textAlignLast','lineHeight','letterSpacing','wordSpacing','tabSize','textTransform','paddingTop','paddingLeft','paddingRight','boxSizing'])mirror.style[p]=cs[p];
   mirror.style.width=ed.clientWidth+'px';
@@ -903,7 +1023,8 @@ const KEYS=[
  ['Files and tabs',[['Ctrl N','New file'],['Ctrl O','Open a file'],['Ctrl S','Save'],['Ctrl Shift S','Save as'],['Ctrl W','Close tab'],['Ctrl Tab / Ctrl Shift Tab','Next or previous tab'],['Ctrl PgDn / PgUp','Next or previous tab'],['Ctrl 1–8, Ctrl 9','Jump to a tab, or the last one'],['Ctrl Shift PgDn / PgUp','Move the tab right or left'],['Ctrl Alt O','Menu: outline, open tabs, recent files'],['Ctrl Q','Quit (sus keeps your tabs for next time)']]],
  ['Terminals',[['Ctrl ` or Ctrl Shift T','New terminal'],['Ctrl Shift N / O / W','New file, open, close tab (while in a terminal)'],['Ctrl Shift F','Search the terminal'],['Ctrl C','Copy if text is selected, otherwise stop the command'],['Ctrl Shift C','Copy'],['Ctrl V','Paste']]],
  ['Find and replace',[['Ctrl F','Find'],['Ctrl H','Find and replace'],['Enter / Shift Enter','Next or previous match'],['Ctrl Enter','Replace all (in the replace box)'],['Alt C / Alt W / Alt R','Match case, whole words, regular expression'],['Esc','Close find']]],
- ['Text and page',[['Ctrl = / Ctrl −','Bigger or smaller text (or Ctrl + mouse wheel)'],['Ctrl 0','Default text size'],['Ctrl ] / Ctrl [','Longer or shorter lines'],['Ctrl Shift ] / [','More or less line spacing'],['Ctrl Alt A','Change paragraph alignment'],['Tab','Insert a tab'],['# Heading','Becomes a heading in Word']]],
+ ['Text and page',[['Ctrl = / Ctrl −','Bigger or smaller text (or Ctrl + mouse wheel)'],['Ctrl 0','Default text size'],['Ctrl ] / Ctrl [','Longer or shorter lines'],['Ctrl Shift ] / [','More or less line spacing'],['Ctrl Alt A','Change paragraph alignment'],['Tab','Insert a tab']]],
+ ['Formatting (Markdown)',[['Ctrl B','Bold'],['Ctrl I','Italic'],['Ctrl Shift X','Strikethrough'],['Ctrl K','Link'],['Ctrl Alt 1 / 2 / 3','Heading, section, subsection'],['Ctrl Alt 0','Back to a normal paragraph'],['Ctrl Shift 8','Bullet list'],['Ctrl Shift 7','Numbered list'],['Ctrl Shift 9','Quote'],['Enter in a list','Carries the list on'],['Ctrl Alt F','Styled Markdown look on or off']]],
  ['Themes',[['Ctrl Alt → / ←','Next or previous theme'],['Ctrl Alt PgDn / PgUp','Jump to the next or previous theme group'],['Ctrl Alt T','Text only: this theme’s lettering and background, nothing else'],['Ctrl Alt X','Screen effects on or off'],['Ctrl Alt U','Start-up screen on or off'],['Ctrl Alt K','Key sounds on or off'],['Ctrl Alt B','Ambience on or off'],['Ctrl L','Digital watch: press the light'],['Ctrl / or Ctrl ,','Appearance and settings']]],
  ['Writing and reading',[['Esc','Show or hide the controls (in files)'],['Ctrl Alt H','Hide controls while I type: on or off'],['Ctrl Alt C','Keep the line I’m on centred: on or off'],['Ctrl Alt R','Read it back. Space pauses, any other key stops'],['Ctrl Alt M','Switch reader: type out, rapid, aloud'],['Ctrl Alt E','Revise mode on or off'],['Ctrl Alt D','Dictate']]],
  ['Export and window',[['Ctrl E','Export menu, then W, T, M or C'],['Ctrl Shift E','Export as Word straight away'],['F11','Full screen'],['Ctrl Shift U','Check for updates'],['F1 or Ctrl Shift /','This list']]]];
@@ -942,6 +1063,7 @@ $('#rM').oninput=e=>{S.m=+e.target.value;applyLook()};
 $('#rLh').oninput=e=>{S.lh=+e.target.value;applyLook()};
 $('#nGoal').oninput=e=>{S.goal=Math.max(0,Math.round(+e.target.value||0));applyLook();stats()};
 $('#tTw').onclick=()=>{S.tw=!S.tw;applyLook()};
+$('#tMd').onclick=()=>{setMd(S.md===false);applyLook();toast(S.md===false?'Plain text look':'Styled Markdown')};
 $('#tFade').onclick=()=>{S.fade=!S.fade;applyLook()};
 $('#bFull').onclick=()=>{invoke('toggle_fullscreen').catch(()=>immersive())};
 function immersive(){const on=!body.classList.contains('imm');body.classList.toggle('imm',on);closePanels();
@@ -984,6 +1106,7 @@ addEventListener('keydown',e=>{
   else if(mod&&!e.altKey&&(e.key==='-'||e.key==='_')){e.preventDefault();setSize(S.size-1)}
   else if(mod&&!e.altKey&&e.key==='0'){e.preventDefault();setSize(innerWidth<600?19:20)}
   else if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();togglePlain()}
+  else if(e.ctrlKey&&e.altKey&&k==='f'){e.preventDefault();$('#tMd').click()}
   else if(mod&&!e.altKey&&!e.shiftKey&&k==='l'&&!isTerm()){e.preventDefault();watchLight()}
   else if(e.ctrlKey&&e.altKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();stepTheme(e.key==='ArrowRight'?1:-1)}
   else if(e.ctrlKey&&e.altKey&&k==='a'){e.preventDefault();cycleAlign()}
@@ -1016,9 +1139,23 @@ function zip(files){
 }
 function docx(title,text){
   const x=s=>s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const runs=t=>t.split('\t').map((s,i)=>(i?'<w:r><w:tab/></w:r>':'')+(s?`<w:r><w:t xml:space="preserve">${x(s)}</w:t></w:r>`:'')).join('');
-  const p=(t,st)=>`<w:p>${st?`<w:pPr><w:pStyle w:val="${st}"/></w:pPr>`:''}${runs(t)}</w:p>`;
-  let paras=text.split(/\r?\n/).map(l=>{const m=l.match(/^(#{1,3})\s+(.*)$/);return m?p(m[2],'Heading'+m[1].length):p(l)}).join('');
+  /* Markdown in, Word formatting out: **bold**, *italic*, ~~strike~~, `code`, [links](…), lists, quotes */
+  const rpr=f=>{let r='';if(f.code)r+='<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>';if(f.b)r+='<w:b/>';if(f.i)r+='<w:i/>';if(f.s)r+='<w:strike/>';if(f.u)r+='<w:u w:val="single"/>';return r?`<w:rPr>${r}</w:rPr>`:''};
+  const plain=(t,f)=>t.split('\t').map((s,i)=>(i?`<w:r>${rpr(f)}<w:tab/></w:r>`:'')+(s?`<w:r>${rpr(f)}<w:t xml:space="preserve">${x(s)}</w:t></w:r>`:'')).join('');
+  const runs=(t,f={})=>{if(!S.md&&S.md!==undefined)return plain(t,f);let h='',i=0,m;const re=/\*\*\*(?<bi>.+?)\*\*\*|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*(?!\s)(.+?)\*|(?<![\w])_(?!\s)(.+?)_(?![\w])|`([^`]+)`|\[([^\]]+)\]\([^)]*\)/g;
+    while((m=re.exec(t))){h+=plain(t.slice(i,m.index),f);
+      if(m[1]!=null)h+=runs(m[1],{...f,b:1,i:1});else if(m[2]!=null||m[3]!=null)h+=runs(m[2]??m[3],{...f,b:1});else if(m[4]!=null)h+=runs(m[4],{...f,s:1});
+      else if(m[5]!=null||m[6]!=null)h+=runs(m[5]??m[6],{...f,i:1});else if(m[7]!=null)h+=plain(m[7],{...f,code:1});else h+=runs(m[8],{...f,u:1});
+      i=re.lastIndex}
+    return h+plain(t.slice(i),f)};
+  const p=(t,st,ind,f)=>`<w:p>${st||ind?`<w:pPr>${st?`<w:pStyle w:val="${st}"/>`:''}${ind?`<w:ind w:left="${ind}" w:hanging="${st?0:360}"/>`:''}</w:pPr>`:''}${runs(t,f)}</w:p>`;
+  let paras=text.split(/\r?\n/).map(l=>{let m=l.match(/^(#{1,3})\s+(.*)$/);if(m)return p(m[2],'Heading'+m[1].length);
+    if(S.md!==false){
+      if((m=l.match(/^(\s*)[-*+]\s+(.*)$/)))return p('\u2022\t'+m[2],'',360+Math.floor(m[1].length/2)*360);
+      if((m=l.match(/^(\s*)(\d+)[.)]\s+(.*)$/)))return p(m[2]+'.\t'+m[3],'',360+Math.floor(m[1].length/2)*360);
+      if((m=l.match(/^>\s?(.*)$/)))return p(m[1],'',720,{i:1}).replace('w:hanging="360"','w:hanging="0"');
+      if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l))return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>* * *</w:t></w:r></w:p>';}
+    return p(l)}).join('');
   if(title)paras=p(title,'Title')+paras;
   const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const sty=(id,name,sz,extra='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/>${extra}</w:pPr><w:rPr><w:b/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
@@ -2023,27 +2160,28 @@ function analyse(t){
   for(const m of t.matchAll(/\b(?:am|is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b/gi))W.push([m.index,m.index+m[0].length,'pv']);
   W.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const M=[];for(const w of W){if(M.length&&w[0]<M[M.length-1][1])continue;M.push(w)}
   const sent=[];for(const m of t.matchAll(/[^.!?\n]+(?:[.!?]+["'”’)\]]*)?/g)){const wc=(m[0].match(/\S+/g)||[]).length;if(wc)sent.push({s:m.index,e:m.index+m[0].length,wc})}
+  const marks=[...M.map(([a,b,c])=>[a,b,c])];for(const S0 of sent)if(S0.wc>28)marks.push([S0.s,S0.e,S0.wc>40?'ln2':'ln']);
   const x=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let h='',i=0,k=0;
   for(const S0 of sent){h+=x(t.slice(i,S0.s));const cls=S0.wc>40?'ln2':S0.wc>28?'ln':'';h+=cls?`<span class="${cls}">`:'';let j=S0.s;
     while(k<M.length&&M[k][0]<S0.e){const[a,b,c]=M[k];if(a<j){k++;continue}const bb=Math.min(b,S0.e);h+=x(t.slice(j,a))+`<span class="${c}">${x(t.slice(a,bb))}</span>`;j=bb;k++}
     h+=x(t.slice(j,S0.e))+(cls?'</span>':'');i=S0.e}
   h+=x(t.slice(i))+'\n';
   const c=M.reduce((o,[,,k2])=>(o[k2]=(o[k2]||0)+1,o),{});c.ln=sent.filter(s=>s.wc>28).length;
-  return{h,sent,c};
+  return{h,sent,c,marks};
 }
 function syncHL(force){
-  if(!REV.on&&!force&&!FIND.on)return;const cs=getComputedStyle(ed);
+  if(ed.view)return;if(!REV.on&&!force&&!FIND.on)return;const cs=getComputedStyle(ed);
   for(const p of['fontFamily','fontSize','fontWeight','fontStyle','fontStretch','fontVariant','fontKerning','fontFeatureSettings','fontVariationSettings','fontOpticalSizing','textRendering','wordBreak','overflowWrap','hyphens','textIndent','textAlign','textAlignLast','lineHeight','letterSpacing','wordSpacing','tabSize','textTransform','paddingTop','paddingRight','paddingBottom','paddingLeft','boxSizing','transform','transformOrigin','clipPath','webkitMaskImage','maskImage'])HL.style[p]=cs[p];
   HL.style.width=ed.clientWidth+'px';HL.style.height=ed.clientHeight+'px';HL.scrollTop=ed.scrollTop;
 }
 function renderRev(){
-  if(!REV.on||FIND.on)return;const a=analyse(ed.value);HL.innerHTML=a.h;REV.sent=a.sent;REV.n=a.c;syncHL();
+  if(!REV.on||FIND.on)return;const a=analyse(ed.value);if(ed.view){HL.innerHTML='';setMarks(a.marks)}else{HL.innerHTML=a.h;syncHL()}REV.sent=a.sent;REV.n=a.c;
   const n=a.c,lab=(v,s,p)=>`${v||0} ${(v===1?s:p)}`;
   $('#rv').innerHTML=`<i class="k-ln"></i>${lab(n.ln,'long sentence','long sentences')}<i class="k-rp"></i>${lab(n.rp,'echo','echoes')}<i class="k-fl"></i>${lab(n.fl,'filler','fillers')}<i class="k-pv"></i>${lab(n.pv,'passive','passives')}`;
   if(innerWidth>900){const max=Math.max(30,...a.sent.map(s=>s.wc)),cur=ed.selectionStart;
     RH.innerHTML='<p>Rhythm</p>'+a.sent.map(s=>`<button data-s="${s.s}" class="${s.wc>40?'l2':s.wc>28?'l1':s.wc<6?'sh':''}${cur>=s.s&&cur<=s.e?' on':''}" style="width:${Math.max(4,s.wc/max*100)}%" title="${s.wc} words"></button>`).join('')}
 }
-function setRevise(on){if(on&&isTerm()){toast('Revise works on files');return}REV.on=on;body.classList.toggle('revise',on);$('#bRev').setAttribute('aria-pressed',on);if(on){renderRev();toast('Revise: long sentences, echoes, fillers and passives')}else{HL.innerHTML='';RH.innerHTML='';toast('Back to drafting')}}
+function setRevise(on){if(on&&isTerm()){toast('Revise works on files');return}REV.on=on;body.classList.toggle('revise',on);$('#bRev').setAttribute('aria-pressed',on);if(on){renderRev();toast('Revise: long sentences, echoes, fillers and passives')}else{HL.innerHTML='';RH.innerHTML='';setMarks([]);toast('Back to drafting')}}
 $('#bRev').onclick=()=>setRevise(!REV.on);
 edOn('input',()=>{if(REV.on){clearTimeout(REV.T);REV.T=setTimeout(renderRev,250)}});
 edOn('scroll',()=>{if(REV.on)HL.scrollTop=ed.scrollTop});
@@ -2133,7 +2271,7 @@ const tabOf=id=>TABS.find(t=>t.id===id);
 const active=()=>tabOf(cur);
 const isTerm=()=>{const t=active();return!!t&&t.kind==='term'};
 const termEd=$('#termEd');
-function makeTA(){const ta=document.createElement('textarea');ta.className='ed';ta.spellcheck=true;ta.setAttribute('aria-label','Your writing');EDS.insertBefore(ta,termEd);return ta}
+function makeTA(){const ta=makeEditor();EDS.insertBefore(ta,termEd);return ta}
 
 /* ---------- tab bar ---------- */
 function renderTabs(){
@@ -2160,7 +2298,7 @@ function activate(id){
   ed.removeAttribute('id');cur=id;
   if(t.kind==='file'){ed=t.ta;body.classList.remove('termon');if(FIND.on)renderFind()}
   else{ed=termEd;body.classList.add('termon');t.el.classList.add('on');if(FIND.on)closeFind()}
-  ed.id='ed';lastWords=countWords(ed.value);
+  ed.id='ed';if(ed.view)ed.view.requestMeasure();lastWords=countWords(ed.value);
   applyLook();stats();renderTabs();persist();
   if(t.kind==='file'){requestAnimationFrame(()=>{if(t.sel)ed.setSelectionRange(t.sel[0],t.sel[1]);ed.scrollTop=t.scroll||0;if(!touch)ed.focus();if(REV.on)renderRev()})}
   else{if(REV.on)setRevise(false);requestAnimationFrame(()=>{layoutTerms();t.term.focus()})}
@@ -2300,25 +2438,25 @@ function findRx(single){const q=$('#fq').value;if(!q)return null;let src=$('#fRe
   if($('#fWord').getAttribute('aria-pressed')==='true')src='\\b(?:'+src+')\\b';try{return new RegExp(src,(single?'':'g')+($('#fCase').getAttribute('aria-pressed')==='true'?'':'i')+'m')}catch(e){return undefined}}
 function openFind(rep){if(isTerm()){openTermFind();return}FIND.on=true;body.classList.add('finding');$('#pFind').classList.add('open');$('#pFind').classList.toggle('rep',!!rep);
   const sel=ed.value.slice(ed.selectionStart,ed.selectionEnd);if(sel&&!sel.includes('\n'))$('#fq').value=sel;$('#fq').focus();$('#fq').select();renderFind(true)}
-function closeFind(){FIND.on=false;body.classList.remove('finding');$('#pFind').classList.remove('open');if(!REV.on)HL.innerHTML='';else renderRev();
+function closeFind(){FIND.on=false;body.classList.remove('finding');$('#pFind').classList.remove('open');if(!REV.on){HL.innerHTML='';setMarks([])}else renderRev();
   const m=FIND.m[FIND.i];if(m&&!isTerm()){ed.focus();ed.setSelectionRange(m.s,m.e)}else refocus()}
 function renderFind(fromCaret){
   if(!FIND.on)return;const rx=findRx(),t=ed.value;FIND.m=[];
-  if(rx===undefined){$('#fc').textContent='Bad pattern';HL.innerHTML='';return}
+  if(rx===undefined){$('#fc').textContent='Bad pattern';HL.innerHTML='';setMarks([]);return}
   if(rx)for(const m of t.matchAll(rx)){if(!m[0].length)continue;FIND.m.push({s:m.index,e:m.index+m[0].length});if(FIND.m.length>5000)break}
   if(fromCaret||FIND.i<0||FIND.i>=FIND.m.length){const c=ed.selectionStart;FIND.i=FIND.m.findIndex(m=>m.e>c);if(FIND.i<0&&FIND.m.length)FIND.i=0}
   const x=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let h='',p=0;
   FIND.m.forEach((m,k)=>{h+=x(t.slice(p,m.s))+`<span class="${k===FIND.i?'fc':'fm'}">${x(t.slice(m.s,m.e))}</span>`;p=m.e});h+=x(t.slice(p))+'\n';
-  HL.innerHTML=h;REV._find=true;syncHL(true);
+  if(ed.view){HL.innerHTML='';setMarks(FIND.m.slice(0,3000).map((m,k)=>[m.s,m.e,k===FIND.i?'fc':'fm']))}else{HL.innerHTML=h;syncHL(true)}REV._find=true;
   $('#fc').textContent=FIND.m.length?`${FIND.i+1} of ${FIND.m.length}`:($('#fq').value?'No results':'');
   const m=FIND.m[FIND.i];if(m){ed.setSelectionRange(m.s,m.e);const c=cellAt(m.s),vv=window.visualViewport,vh=vv?vv.height:innerHeight;
     if(c.y-ed.scrollTop<vh*.18||c.y-ed.scrollTop>vh*.8)ed.scrollTop=Math.max(0,c.y-vh*.4);HL.scrollTop=ed.scrollTop}
 }
 function findStep(d){if(!FIND.m.length)return;FIND.i=(FIND.i+d+FIND.m.length)%FIND.m.length;renderFind(false)}
 function replaceOne(){const m=FIND.m[FIND.i],rx=findRx(true);if(!m||!rx)return;const src=ed.value.slice(m.s,m.e);
-  ed.focus();ed.setSelectionRange(m.s,m.e);document.execCommand('insertText',false,src.replace(rx,$('#fr').value));$('#fr').focus();renderFind(false)}
+  ed.focus();ed.setSelectionRange(m.s,m.e);edInsert(src.replace(rx,$('#fr').value));$('#fr').focus();renderFind(false)}
 function replaceAll(){const rx=findRx();if(!rx||!FIND.m.length)return;const n=FIND.m.length,v=ed.value.replace(rx,$('#fr').value);
-  ed.focus();ed.select();document.execCommand('insertText',false,v);ed.setSelectionRange(0,0);$('#fr').focus();FIND.i=-1;renderFind(false);toast(`Replaced ${n}`)}
+  ed.focus();ed.select();edInsert(v);ed.setSelectionRange(0,0);$('#fr').focus();FIND.i=-1;renderFind(false);toast(`Replaced ${n}`)}
 function openTermFind(){$('#pFind').classList.add('open','tfind');$('#pFind').classList.remove('rep');$('#fq').focus();$('#fq').select()}
 $('#fq').addEventListener('input',()=>{if($('#pFind').classList.contains('tfind')){const t=active();t&&t.srch.findNext($('#fq').value,{incremental:true});return}renderFind(true)});
 $('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if($('#pFind').classList.contains('tfind')){const t=active();e.shiftKey?t.srch.findPrevious($('#fq').value):t.srch.findNext($('#fq').value);return}findStep(e.shiftKey?-1:1)}

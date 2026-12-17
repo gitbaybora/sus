@@ -1,13 +1,22 @@
 {
   "name": "sus",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scripts": {
     "tauri": "tauri",
-    "build": "tauri build"
+    "build": "tauri build",
+    "cm": "esbuild cm/entry.js --bundle --minify --format=iife --global-name=CM --outfile=dist/vendor/cm.js"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "@tauri-apps/cli": "^2",
+    "esbuild": "^0.28.2"
   },
   "dependencies": {
     "@xterm/addon-canvas": "^0.7.0",

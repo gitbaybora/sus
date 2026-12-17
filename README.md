@@ -19,6 +19,19 @@ A distraction-free writing app with analog themes, for Windows and Mac, with tab
 </tr>
 </table>
 
+## Formatting
+
+Files stay plain `.txt` or `.md`, but sus styles Markdown as you write: headings get bigger, **bold** looks bold, *italic* looks italic, and lists, quotes and `code` look the part. The markers stay in the file, faded on screen, so it opens anywhere. Each theme has its own take: CRT bold glows brighter, Teletext turns it yellow, pixel and segment fonts shout headings in capitals. Word export turns it all into real formatting.
+
+| Keys | What |
+|---|---|
+| Ctrl B / Ctrl I | Bold / italic |
+| Ctrl Shift X | Strikethrough |
+| Ctrl K | Link |
+| Ctrl Alt 1 / 2 / 3, Ctrl Alt 0 | Heading levels, back to a paragraph |
+| Ctrl Shift 8 / 7 / 9 | Bullet list / numbered list / quote |
+| Ctrl Alt F | Styled Markdown on or off |
+
 ## Getting the app
 
 Download from the latest [release](https://github.com/gitbaybora/sus/releases/latest).
