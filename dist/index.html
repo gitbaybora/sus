@@ -51,6 +51,11 @@ div.ed{overflow-y:auto;overflow-x:hidden;cursor:text;-webkit-user-select:text;us
 .md .ed .md-q{font-style:italic;opacity:.8}
 .md .ed .md-link{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.15em}
 .md .ed .md-mark{opacity:.32}
+.md.mk-show .ed .md-mark{opacity:1}.md.mk-show .ed .md-hr{opacity:1}
+.md .ed .md-bullet{opacity:.6}
+.md .ed .md-qline{border-left:3px solid color-mix(in srgb,var(--ink) 25%,transparent);padding-left:.8em!important}
+.md .ed .md-rule{display:inline-block;width:100%;height:0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);vertical-align:middle}
+.md[data-th=ttx] .ed .md-qline{border-left-color:#ff30ff}
 .md .ed .md-hr{opacity:.4;letter-spacing:.3em}
 /* fixed-width and pixel fonts keep their grid: headings stay one size, shouted instead */
 .md[data-mono='1'] .ed :is(.md-h1,.md-h2,.md-h3){font-size:1em;text-transform:uppercase}
@@ -642,6 +647,7 @@ body.termon #terms{display:block}
   <p class="note" id="rsNote"></p>
   <h2>Focus</h2>
   <div class="row"><span id="lMd">Styled Markdown <small class="note" style="display:block;margin:2px 0 0">Headings, **bold**, *italic*, lists and quotes look the part. Ctrl+Alt+F</small></span><button class="tg" id="tMd" aria-labelledby="lMd"></button></div>
+  <div class="row"><span>Markers <small class="note" style="display:block;margin:2px 0 0">The ** # > around formatting. Ctrl+Shift+M</small></span><div class="seg sm" id="mkSeg"><button data-mk="show">Show</button><button data-mk="fade">Fade</button><button data-mk="hide">Hide</button></div></div>
   <div class="row"><span id="lTw">Keep the line I'm on centred</span><button class="tg" id="tTw" aria-labelledby="lTw"></button></div>
   <div class="row"><span id="lFade">Hide controls while I type</span><button class="tg" id="tFade" aria-labelledby="lFade"></button></div>
   <div class="row"><label for="nGoal">Daily word goal</label><input id="nGoal" type="number" min="0" step="50" inputmode="numeric"></div>
@@ -707,6 +713,34 @@ const MDSTYLE=CML.HighlightStyle.define([
   {tag:MDT.quote,class:'md-q'},{tag:[MDT.link,MDT.url],class:'md-link'},{tag:MDT.processingInstruction,class:'md-mark'},{tag:MDT.contentSeparator,class:'md-hr'}]);
 const mdLang=()=>[CM.markdown({base:CM.markdownLanguage,codeLanguages:[],addKeymap:true}),CML.syntaxHighlighting(MDSTYLE)];
 const LANGS=new Set(),ROS=new Map();
+/* hidden markers: **, #, >, ` and link brackets disappear, bullets become •, except on the line(s) the cursor is on */
+const HIDEABLE=new Set(['HeaderMark','EmphasisMark','CodeMark','StrikethroughMark','LinkMark','URL','QuoteMark','ListMark']);
+class BulletW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-bullet';s.textContent='\u2022 ';return s}ignoreEvent(){return false}}
+class RuleW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-rule';return s}}
+function hiddenMarks(v){
+  const st=v.state,doc=st.doc,live=new Set(),out=[];
+  for(const r of st.selection.ranges)for(let n=doc.lineAt(r.from).number;n<=doc.lineAt(r.to).number;n++)live.add(n);
+  const tree=CML.syntaxTree(st);
+  for(const {from,to}of v.visibleRanges)tree.iterate({from,to,enter:nd=>{
+    const name=nd.name;
+    if(name==='HorizontalRule'){const ln=doc.lineAt(nd.from);if(!live.has(ln.number))out.push(CMV.Decoration.replace({widget:new RuleW()}).range(nd.from,nd.to));return false}
+    if(name==='Blockquote'){for(let n=doc.lineAt(nd.from).number;n<=doc.lineAt(nd.to).number;n++){const ln=doc.line(n);out.push(CMV.Decoration.line({class:'md-qline'}).range(ln.from))}return}
+    if(!HIDEABLE.has(name))return;
+    const ln=doc.lineAt(nd.from);if(live.has(ln.number))return;
+    const par=nd.node.parent&&nd.node.parent.name;let a=nd.from,e=nd.to;
+    if(name==='URL'&&par!=='Link')return;
+    if(name==='LinkMark'&&par!=='Link')return;
+    if(name==='ListMark'){if(/\d/.test(doc.sliceString(a,e)))return;if(doc.sliceString(e,e+1)===' ')e++;out.push(CMV.Decoration.replace({widget:new BulletW()}).range(a,e));return}
+    if((name==='HeaderMark'||name==='QuoteMark')&&doc.sliceString(e,e+1)===' ')e++;
+    if(e>a)out.push(CMV.Decoration.replace({}).range(a,e));
+  }});
+  return CMV.Decoration.set(out,true);
+}
+const hidePlugin=CMV.ViewPlugin.fromClass(class{
+  constructor(v){this.decorations=hiddenMarks(v)}
+  update(u){if(u.docChanged||u.viewportChanged||u.selectionSet||CML.syntaxTree(u.startState)!==CML.syntaxTree(u.state))this.decorations=hiddenMarks(u.view)}
+},{decorations:p=>p.decorations});
+const mdExt=()=>S.md===false?[]:[mdLang(),S.mk==='hide'?hidePlugin:[]];
 /* formatting: wrap the selection in markers, or take them off again */
 function fmtWrap(v,mk){
   const tr=v.state.changeByRange(r=>{const d=v.state.doc,L=mk.length,before=d.sliceString(Math.max(0,r.from-L),r.from),after=d.sliceString(r.to,r.to+L);
@@ -735,7 +769,7 @@ function makeEditor(){
   const view=new CMV.EditorView({parent:div,state:CMS.EditorState.create({doc:'',extensions:[
     CMC.history(),CMV.keymap.of([...FMTKEYS,...CMC.historyKeymap,...CMC.standardKeymap]),
     CMV.EditorView.lineWrapping,CMV.placeholder('Start writing.'),marksField,
-    lang.of(S.md===false?[]:mdLang()),ro.of(CMS.EditorState.readOnly.of(false)),
+    lang.of(mdExt()),ro.of(CMS.EditorState.readOnly.of(false)),
     CMV.EditorView.contentAttributes.of({spellcheck:'true',autocorrect:'on',autocapitalize:'sentences','aria-label':'Your writing','aria-multiline':'true'}),
     CMV.EditorView.updateListener.of(u=>{
       if(!u.docChanged||u.transactions.every(tr=>tr.annotation(SILENT)))return;
@@ -771,7 +805,9 @@ function makeEditor(){
   div.addEventListener('mousedown',e=>{if(e.target!==div||e.button)return;e.preventDefault();const p=view.posAtCoords({x:e.clientX,y:e.clientY},false);view.focus();view.dispatch({selection:{anchor:p??len()}})});
   return div;
 }
-function setMd(on){S.md=on;for(const {view,lang}of LANGS)view.dispatch({effects:lang.reconfigure(on?mdLang():[])});root.classList.toggle('md',on)}
+function setMd(on){S.md=on;for(const {view,lang}of LANGS)view.dispatch({effects:lang.reconfigure(mdExt())});root.classList.toggle('md',on)}
+function setMarkers(m){S.mk=m;for(const {view,lang}of LANGS)view.dispatch({effects:lang.reconfigure(mdExt())});applyLook();
+  toast({show:'Markers shown',fade:'Markers faded',hide:'Markers hidden (they come back on the line you\u2019re on)'}[m])}
 function setMarks(list){if(!ed||!ed.view)return;const v=ed.view,n=v.state.doc.length;
   const ds=[];for(const[a,b,c]of list)if(b>a&&a>=0&&b<=n)ds.push(CMV.Decoration.mark({class:'mk-'+c}).range(a,b));
   v.dispatch({effects:setMarksFx.of(CMV.Decoration.set(ds,true))})}
@@ -906,6 +942,7 @@ function applyLook(switched){
   $('#rRs').value=S.rs;$('#rWpm').value=S.wpm;$('#rAr').value=S.ar;$('#sVoice').value=S.voice;
   document.querySelectorAll('#rMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.rm));document.querySelectorAll('[data-for]').forEach(r=>r.hidden=r.dataset.for!==S.rm);
   document.querySelectorAll('#aSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===(S.align||'left')));
+  document.querySelectorAll('#mkSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mk===(S.mk||'fade'));b.disabled=S.md===false});root.classList.toggle('mk-show',S.mk==='show');
   $('#rsNote').textContent=({type:`${S.rs} letters a second. Your text types itself out with the line held in the middle.`,rapid:`${S.wpm} words a minute, one word at a time with its focal letter fixed in place. \u2190 \u2192 skip back and forward.`,aloud:`A voice reads each paragraph while it is highlighted. Pace ${S.ar.toFixed(2)}\u00d7.`})[S.rm]+' Plays from your cursor, or from the start if the cursor is at the end. Space pauses, any other key stops.';
   $('#bRead').title=({type:'Read it back',rapid:'Rapid read',aloud:'Read aloud'})[S.rm]+' (Ctrl+Alt+R)';
   if(typeof REV!=='undefined'&&REV.on)setTimeout(renderRev,60);
@@ -1024,7 +1061,7 @@ const KEYS=[
  ['Terminals',[['Ctrl ` or Ctrl Shift T','New terminal'],['Ctrl Shift N / O / W','New file, open, close tab (while in a terminal)'],['Ctrl Shift F','Search the terminal'],['Ctrl C','Copy if text is selected, otherwise stop the command'],['Ctrl Shift C','Copy'],['Ctrl V','Paste']]],
  ['Find and replace',[['Ctrl F','Find'],['Ctrl H','Find and replace'],['Enter / Shift Enter','Next or previous match'],['Ctrl Enter','Replace all (in the replace box)'],['Alt C / Alt W / Alt R','Match case, whole words, regular expression'],['Esc','Close find']]],
  ['Text and page',[['Ctrl = / Ctrl −','Bigger or smaller text (or Ctrl + mouse wheel)'],['Ctrl 0','Default text size'],['Ctrl ] / Ctrl [','Longer or shorter lines'],['Ctrl Shift ] / [','More or less line spacing'],['Ctrl Alt A','Change paragraph alignment'],['Tab','Insert a tab']]],
- ['Formatting (Markdown)',[['Ctrl B','Bold'],['Ctrl I','Italic'],['Ctrl Shift X','Strikethrough'],['Ctrl K','Link'],['Ctrl Alt 1 / 2 / 3','Heading, section, subsection'],['Ctrl Alt 0','Back to a normal paragraph'],['Ctrl Shift 8','Bullet list'],['Ctrl Shift 7','Numbered list'],['Ctrl Shift 9','Quote'],['Enter in a list','Carries the list on'],['Ctrl Alt F','Styled Markdown look on or off']]],
+ ['Formatting (Markdown)',[['Ctrl B','Bold'],['Ctrl I','Italic'],['Ctrl Shift X','Strikethrough'],['Ctrl K','Link'],['Ctrl Alt 1 / 2 / 3','Heading, section, subsection'],['Ctrl Alt 0','Back to a normal paragraph'],['Ctrl Shift 8','Bullet list'],['Ctrl Shift 7','Numbered list'],['Ctrl Shift 9','Quote'],['Enter in a list','Carries the list on'],['Ctrl Shift M','Markers: fade, hide or show'],['Ctrl Alt F','Styled Markdown look on or off']]],
  ['Themes',[['Ctrl Alt → / ←','Next or previous theme'],['Ctrl Alt PgDn / PgUp','Jump to the next or previous theme group'],['Ctrl Alt T','Text only: this theme’s lettering and background, nothing else'],['Ctrl Alt X','Screen effects on or off'],['Ctrl Alt U','Start-up screen on or off'],['Ctrl Alt K','Key sounds on or off'],['Ctrl Alt B','Ambience on or off'],['Ctrl L','Digital watch: press the light'],['Ctrl / or Ctrl ,','Appearance and settings']]],
  ['Writing and reading',[['Esc','Show or hide the controls (in files)'],['Ctrl Alt H','Hide controls while I type: on or off'],['Ctrl Alt C','Keep the line I’m on centred: on or off'],['Ctrl Alt R','Read it back. Space pauses, any other key stops'],['Ctrl Alt M','Switch reader: type out, rapid, aloud'],['Ctrl Alt E','Revise mode on or off'],['Ctrl Alt D','Dictate']]],
  ['Export and window',[['Ctrl E','Export menu, then W, T, M or C'],['Ctrl Shift E','Export as Word straight away'],['F11','Full screen'],['Ctrl Shift U','Check for updates'],['F1 or Ctrl Shift /','This list']]]];
@@ -1107,6 +1144,7 @@ addEventListener('keydown',e=>{
   else if(mod&&!e.altKey&&e.key==='0'){e.preventDefault();setSize(innerWidth<600?19:20)}
   else if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();togglePlain()}
   else if(e.ctrlKey&&e.altKey&&k==='f'){e.preventDefault();$('#tMd').click()}
+  else if(mod&&e.shiftKey&&!e.altKey&&k==='m'&&!isTerm()){e.preventDefault();const o=['fade','hide','show'];setMarkers(o[(o.indexOf(S.mk||'fade')+1)%3])}
   else if(mod&&!e.altKey&&!e.shiftKey&&k==='l'&&!isTerm()){e.preventDefault();watchLight()}
   else if(e.ctrlKey&&e.altKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();stepTheme(e.key==='ArrowRight'?1:-1)}
   else if(e.ctrlKey&&e.altKey&&k==='a'){e.preventDefault();cycleAlign()}
@@ -2138,6 +2176,7 @@ $('#rWpm').oninput=e=>{S.wpm=+e.target.value;applyLook()};
 $('#rAr').oninput=e=>{S.ar=+e.target.value;applyLook();try{TT&&TT.setRate&&TT.setRate(S.ar)}catch(x){}};
 $('#sVoice').onchange=e=>{S.voice=e.target.value;applyLook()};
 $('#rMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.rm=b.dataset.m;applyLook()}});
+$('#mkSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b)setMarkers(b.dataset.mk)});
 $('#aSeg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){S.align=b.dataset.a;applyLook();queueCenter()}});
 addEventListener('keydown',e=>{
   if(!RD.on||e.ctrlKey||e.metaKey||e.altKey||['Shift','Control','Alt','Meta'].includes(e.key))return;
