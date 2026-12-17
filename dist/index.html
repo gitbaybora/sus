@@ -714,38 +714,39 @@ const MDSTYLE=CML.HighlightStyle.define([
 const mdLang=()=>[CM.markdown({base:CM.markdownLanguage,codeLanguages:[],addKeymap:true}),CML.syntaxHighlighting(MDSTYLE)];
 const LANGS=new Set(),ROS=new Map();
 /* hidden markers: **, #, >, ` and link brackets disappear, bullets become •, except on the line(s) the cursor is on */
-const INLINE_PARENTS=new Set(['Emphasis','StrongEmphasis','InlineCode','Strikethrough','Link']);
 const HIDEABLE=new Set(['HeaderMark','EmphasisMark','CodeMark','StrikethroughMark','LinkMark','URL','QuoteMark','ListMark']);
 class BulletW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-bullet';s.textContent='\u2022 ';return s}ignoreEvent(){return false}}
 class RuleW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-rule';return s}}
 function hiddenMarks(v){
-  const st=v.state,doc=st.doc,live=new Set(),out=[];
-  for(const r of st.selection.ranges)for(let n=doc.lineAt(r.from).number;n<=doc.lineAt(r.to).number;n++)live.add(n);
+  const st=v.state,doc=st.doc,out=[],lines=[];
   const tree=CML.syntaxTree(st);
   for(const {from,to}of v.visibleRanges)tree.iterate({from,to,enter:nd=>{
     const name=nd.name;
-    if(name==='HorizontalRule'){const ln=doc.lineAt(nd.from);if(!live.has(ln.number))out.push(CMV.Decoration.replace({widget:new RuleW()}).range(nd.from,nd.to));return false}
-    if(name==='Blockquote'){for(let n=doc.lineAt(nd.from).number;n<=doc.lineAt(nd.to).number;n++){const ln=doc.line(n);out.push(CMV.Decoration.line({class:'md-qline'}).range(ln.from))}return}
+    if(name==='HorizontalRule'){out.push(CMV.Decoration.replace({widget:new RuleW()}).range(nd.from,nd.to));return false}
+    if(name==='Blockquote'){for(let n=doc.lineAt(nd.from).number;n<=doc.lineAt(nd.to).number;n++){const ln=doc.line(n);lines.push(CMV.Decoration.line({class:'md-qline'}).range(ln.from))}return}
     if(!HIDEABLE.has(name))return;
     const pn=nd.node.parent,par=pn&&pn.name;let a=nd.from,e=nd.to;
-    /* inline formatting reveals only while the cursor is in or touching it; headings, quotes and bullets reveal on their line */
-    if(INLINE_PARENTS.has(par)){if(st.selection.ranges.some(r=>r.from<=pn.to&&r.to>=pn.from))return}
-    else if(live.has(doc.lineAt(nd.from).number))return;
     if(name==='URL'&&par!=='Link')return;
     if(name==='LinkMark'&&par!=='Link')return;
     if(name==='ListMark'){if(/\d/.test(doc.sliceString(a,e)))return;if(doc.sliceString(e,e+1)===' ')e++;out.push(CMV.Decoration.replace({widget:new BulletW()}).range(a,e));return}
     if((name==='HeaderMark'||name==='QuoteMark')&&doc.sliceString(e,e+1)===' ')e++;
     if(e>a)out.push(CMV.Decoration.replace({}).range(a,e));
   }});
-  return CMV.Decoration.set(out,true);
+  return{marks:CMV.Decoration.set(out,true),all:CMV.Decoration.set(out.concat(lines),true)};
 }
+/* hidden means hidden: the markers never come back on screen, and the cursor steps over them */
 const hidePlugin=CMV.ViewPlugin.fromClass(class{
-  constructor(v){this.decorations=hiddenMarks(v)}
-  update(u){if(u.docChanged||u.viewportChanged||u.selectionSet||CML.syntaxTree(u.startState)!==CML.syntaxTree(u.state))this.decorations=hiddenMarks(u.view)}
-},{decorations:p=>p.decorations});
+  constructor(v){const h=hiddenMarks(v);this.decorations=h.all;this.marks=h.marks}
+  update(u){if(u.docChanged||u.viewportChanged||CML.syntaxTree(u.startState)!==CML.syntaxTree(u.state)){const h=hiddenMarks(u.view);this.decorations=h.all;this.marks=h.marks}}
+},{decorations:p=>p.decorations,provide:pl=>CMV.EditorView.atomicRanges.of(v=>{const x=v.plugin(pl);return x?x.marks:CMV.Decoration.none})});
 const mdExt=()=>S.md===false?[]:[mdLang(),S.mk==='hide'?hidePlugin:[]];
 /* formatting: wrap the selection in markers, or take them off again */
+const WRAPNODE={'**':'StrongEmphasis','*':'Emphasis','~~':'Strikethrough'};
 function fmtWrap(v,mk){
+  if(S.md!==false){const want=WRAPNODE[mk],r0=v.state.selection.main;
+    for(let n=CML.syntaxTree(v.state).resolveInner(r0.from,1);n;n=n.parent)if(n.name===want&&r0.from>n.from&&r0.to<n.to){
+      const L=mk.length;
+      v.dispatch({changes:[{from:n.from,to:n.from+L},{from:n.to-L,to:n.to}],userEvent:'input.format'});return true}}
   const tr=v.state.changeByRange(r=>{const d=v.state.doc,L=mk.length,before=d.sliceString(Math.max(0,r.from-L),r.from),after=d.sliceString(r.to,r.to+L);
     if(before===mk&&after===mk)return{changes:[{from:r.from-L,to:r.from},{from:r.to,to:r.to+L}],range:CMS.EditorSelection.range(r.from-L,r.to-L)};
     const inner=d.sliceString(r.from,r.to);if(inner.length>=2*L&&inner.startsWith(mk)&&inner.endsWith(mk))return{changes:{from:r.from,to:r.to,insert:inner.slice(L,-L)},range:CMS.EditorSelection.range(r.from,r.to-2*L)};
