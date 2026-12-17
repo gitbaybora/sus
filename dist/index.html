@@ -535,9 +535,9 @@ body.brown{animation:brown .7s steps(1)}@keyframes brown{0%{filter:brightness(.3
 .ed:not(#ed){display:none}
 body.termon #ed{visibility:hidden;pointer-events:none}
 body.termon :is(#bRead,#bRev,#bAlign,#bExport,#bMic,#rhythm,#hl,#rv){display:none!important}
-#tabs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+#tabs{display:flex;align-items:center;gap:2px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:0 4px}
 #tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:72px;max-width:220px;height:34px;padding:0 4px 0 12px;border-radius:9px;cursor:default;color:var(--muted);font:13.5px var(--ui);white-space:nowrap;user-select:none;-webkit-user-select:none}
+.tab{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:96px;max-width:220px;height:34px;padding:0 4px 0 12px;border-radius:9px;cursor:default;color:var(--muted);font:13.5px var(--ui);white-space:nowrap;user-select:none;-webkit-user-select:none}
 .tab:hover{background:color-mix(in srgb,var(--panel) 60%,transparent);color:var(--ink)}
 .tab.on{background:var(--panel);color:var(--ink)}
 .tab .tn{overflow:hidden;text-overflow:ellipsis;flex:1}
@@ -547,7 +547,7 @@ body.termon :is(#bRead,#bRev,#bAlign,#bExport,#bMic,#rhythm,#hl,#rv){display:non
 #bar .tab .tx{min-height:0;min-width:0;width:24px;height:24px;padding:0;border-radius:6px;font-size:16px;line-height:1;color:inherit;opacity:0;flex:none}
 .tab:hover .tx,.tab.on .tx{opacity:.55}#bar .tab .tx:hover{opacity:1;background:var(--bg)}
 .tab.dirty:not(:hover) .tx{display:none}
-#bAdd{font-size:20px;font-weight:300}
+#bAdd{font-size:20px;font-weight:300;margin-right:auto!important}
 [data-fx=crt] .tab{color:var(--barink);opacity:.7}[data-fx=crt] .tab.on{background:var(--barink);color:var(--barbg);opacity:1;border-radius:0}
 [data-fx=crt] .tab .dot{background:currentColor}
 [data-fx=crt] .tab{font-size:17px}
@@ -557,6 +557,24 @@ body.termon #terms{display:block}
 .tpane .xterm{height:100%;padding:0}
 .tpane .xterm-viewport{background:transparent!important;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .tpane .xterm-screen{background:transparent;filter:var(--tfilter,none)}
+.sep{width:1px;height:18px;background:var(--line);margin:0 6px;flex:none;align-self:center;opacity:.8}
+#bar>button:not(#bDocs):not(#bAdd){margin:0 1px}
+#drawer .mgroup,#drawer .mfoot{display:flex;flex-direction:column;gap:1px}
+#drawer .mfoot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
+.mi{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:9px 12px;border-radius:9px;font-size:14.5px;min-height:38px;color:var(--ink)}
+.mi:hover,.mi:focus-visible{background:var(--bg)}
+.mi kbd{font:12px var(--ui);color:var(--muted);background:none;border:0;padding:0;box-shadow:none}
+#verNote{margin:8px 12px 0;font-size:12px;color:var(--muted)}
+.mexp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mexp button{padding:9px 4px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}.mexp button:hover{background:var(--bg)}
+body.termon .fileonly{opacity:.4;pointer-events:none}
+.quick{display:flex;gap:10px;margin:0 0 6px}
+.stp{flex:1;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;min-height:40px}
+.stp b{flex:1;text-align:center;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp button{width:38px;min-height:38px;font-size:18px;color:var(--ink);border-radius:9px}.stp button:hover{background:var(--bg)}
+.stp.sz{flex:0 0 auto;min-width:130px}.stp.sz button{font-size:13px;font-weight:600}
+[data-fx=crt] .mi:hover,[data-fx=crt] .stp button:hover,[data-fx=crt] .mexp button:hover{background:var(--ink);color:var(--bg);text-shadow:none}
+[data-fx=crt] .mi:hover kbd{color:var(--bg)}
 .dbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px}.dbtns .btn{justify-content:center;margin:0;padding:8px 6px}
 #recent{list-style:none;margin:0;padding:0}#recent li,#list li{display:flex}
 #recent .open,#list .open{flex:1;text-align:left;padding:8px 10px;border-radius:10px}
@@ -599,12 +617,14 @@ body.termon #terms{display:block}
     <button id="bRead" aria-label="Read it back" title="Read it back (Ctrl+Alt+R)"><svg viewBox="0 0 24 24"><path id="readIcon" d="M8 5.5v13l10-6.5z"/></svg></button>
   <button id="bMic" aria-label="Dictate" title="Dictate (Ctrl+Alt+D)" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
   <button id="bRev" aria-label="Revise" aria-pressed="false" title="Revise (Ctrl+Alt+E)"><svg viewBox="0 0 24 24"><path d="M4 7h9M4 12h6M4 17h5"/><circle cx="16.5" cy="13.5" r="3.5"/><path d="M19 16l2.5 2.5"/></svg></button>
-  <button id="bAlign" aria-label="Paragraph alignment" title="Alignment (Ctrl+Alt+A)"><svg viewBox="0 0 24 24"><path id="alignIcon" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+  <button id="bAlign" hidden aria-label="Paragraph alignment" title="Alignment (Ctrl+Alt+A)"><svg viewBox="0 0 24 24"><path id="alignIcon" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+  <i class="sep" aria-hidden="true"></i>
   <button id="bSmaller" class="step az" aria-label="Smaller text" title="Smaller text (Ctrl+−)">A<small>−</small></button><button id="bBigger" class="step az" aria-label="Bigger text" title="Bigger text (Ctrl+=)">A<small>+</small></button>
-  <button id="bPrev" class="step" aria-label="Previous theme" title="Previous theme (Ctrl+Alt+←)"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <button id="bPrev" hidden class="step" aria-label="Previous theme" title="Previous theme (Ctrl+Alt+←)"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
   <button id="bTheme" aria-label="Appearance" title="Appearance (Ctrl+,)">Aa</button>
-  <button id="bNext" class="step" aria-label="Next theme" title="Next theme (Ctrl+Alt+→)"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
-  <button id="bExport" aria-label="Export" title="Export (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>&nbsp;Export</span></button>
+  <button id="bNext" hidden class="step" aria-label="Next theme" title="Next theme (Ctrl+Alt+→)"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+  <button id="bExport" hidden aria-label="Export" title="Export (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>&nbsp;Export</span></button>
+  <i class="sep" aria-hidden="true"></i>
   <button id="bFull" aria-label="Full screen" title="Full screen (F11)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 
@@ -616,19 +636,28 @@ body.termon #terms{display:block}
 
 <div id="scrim"></div>
 
-<aside id="drawer" class="pop" aria-label="Documents">
+<aside id="drawer" class="pop" aria-label="Menu">
+  <div class="mgroup">
+    <button class="mi" id="dNew">New file<kbd>Ctrl+N</kbd></button>
+    <button class="mi" id="dOpen">Open…<kbd>Ctrl+O</kbd></button>
+    <button class="mi" id="dTerm">New terminal<kbd>Ctrl+`</kbd></button>
+    <button class="mi fileonly" id="dSave">Save<kbd>Ctrl+S</kbd></button>
+    <button class="mi fileonly" id="dSaveAs">Save as…<kbd>Ctrl+Shift+S</kbd></button>
+  </div>
+  <h2>Export</h2>
+  <div class="mexp fileonly"><button data-x="docx">Word</button><button data-x="txt">Text</button><button data-x="md">Markdown</button><button data-x="copy">Copy all</button></div>
   <h2>In this document</h2>
   <div id="outline"></div>
-  <div class="dbtns"><button class="btn new" id="dNew">New file</button><button class="btn" id="dOpen">Open…</button><button class="btn" id="dTerm">Terminal</button></div>
-  <button class="btn" id="dKeys">Keyboard shortcuts<small>F1</small></button>
-  <button class="btn" id="dUpd">Check for updates<small id="verNote">Ctrl+Shift+U</small></button>
   <h2>Open tabs</h2>
   <ul id="list"></ul>
   <h2>Recent files</h2>
   <ul id="recent"></ul>
+  <div class="mfoot"><button class="mi" id="dKeys">Keyboard shortcuts<kbd>F1</kbd></button><button class="mi" id="dUpd">Check for updates<kbd>Ctrl+Shift+U</kbd></button><p id="verNote"></p></div>
 </aside>
 
 <section id="pTheme" class="pop" aria-label="Appearance">
+  <div class="quick"><div class="stp"><button id="qPrev" aria-label="Previous theme" title="Previous theme (Ctrl+Alt+←)">‹</button><b id="qName"></b><button id="qNext" aria-label="Next theme" title="Next theme (Ctrl+Alt+→)">›</button></div>
+    <div class="stp sz"><button id="qSm" aria-label="Smaller text" title="Smaller text (Ctrl+−)">A−</button><b id="qSize"></b><button id="qLg" aria-label="Bigger text" title="Bigger text (Ctrl+=)">A+</button></div></div>
   <h2>Theme</h2>
   <div id="tgroups" role="tablist" aria-label="Theme groups"></div>
   <div id="themes"></div>
@@ -945,6 +974,7 @@ function applyLook(switched){
   $('#alignIcon').setAttribute('d',{left:'M4 6h16M4 10h10M4 14h16M4 18h10',center:'M4 6h16M7 10h10M4 14h16M7 18h10',right:'M4 6h16M10 10h10M4 14h16M10 18h10',justify:'M4 6h16M4 10h16M4 14h16M4 18h10'}[al]);
   $('#rRs').value=S.rs;$('#rWpm').value=S.wpm;$('#rAr').value=S.ar;$('#sVoice').value=S.voice;
   document.querySelectorAll('#rMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.rm));document.querySelectorAll('[data-for]').forEach(r=>r.hidden=r.dataset.for!==S.rm);
+  $('#qName').textContent=baseTheme().name+(t.plain?' \u00b7 text':'');$('#qSize').textContent=S.size;
   document.querySelectorAll('#aSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===(S.align||'left')));
   document.querySelectorAll('#mkSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mk===(S.mk||'fade'));b.disabled=S.md===false});root.classList.toggle('mk-show',S.mk==='show');
   $('#rsNote').textContent=({type:`${S.rs} letters a second. Your text types itself out with the line held in the middle.`,rapid:`${S.wpm} words a minute, one word at a time with its focal letter fixed in place. \u2190 \u2192 skip back and forward.`,aloud:`A voice reads each paragraph while it is highlighted. Pace ${S.ar.toFixed(2)}\u00d7.`})[S.rm]+' Plays from your cursor, or from the start if the cursor is at the end. Space pauses, any other key stops.';
@@ -1093,6 +1123,7 @@ $('#scrim').onclick=()=>closePanels();
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.theme=b.dataset.t;applyLook(true)}});
 $('#tgroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){viewGroup=+b.dataset.g;applyLook()}});
 $('#tPlain').onclick=()=>togglePlain();
+$('#qPrev').onclick=()=>stepTheme(-1);$('#qNext').onclick=()=>stepTheme(1);$('#qSm').onclick=()=>setSize(S.size-1);$('#qLg').onclick=()=>setSize(S.size+1);
 $('#bSmaller').onclick=()=>setSize(S.size-1);$('#bBigger').onclick=()=>setSize(S.size+1);
 addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setSize(S.size+(e.deltaY<0?1:-1))},{passive:false,capture:true});
 $('#rFx').oninput=e=>{S.fx=+e.target.value;applyLook()};
@@ -2525,7 +2556,8 @@ function renderList(){
 }
 $('#list').addEventListener('click',e=>{const o=e.target.closest('[data-id]');if(o){closePanels();activate(+o.dataset.id)}});
 $('#recent').addEventListener('click',e=>{const o=e.target.closest('[data-path]');if(o){closePanels(false);openPath(o.dataset.path,{forget:true})}});
-$('#dNew').onclick=()=>{closePanels(false);newFile()};$('#dOpen').onclick=()=>{closePanels(false);openDialog()};$('#dTerm').onclick=()=>{closePanels(false);newTerm()};
+$('#dNew').onclick=()=>{closePanels(false);newFile()};$('#dSave').onclick=()=>{closePanels();saveTab()};$('#dSaveAs').onclick=()=>{closePanels();saveTab(active(),true)};
+$('#drawer .mexp').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){closePanels();exportAs(b.dataset.x)}});$('#dOpen').onclick=()=>{closePanels(false);openDialog()};$('#dTerm').onclick=()=>{closePanels(false);newTerm()};
 
 /* ---------- session: reopen your tabs next time, unsaved changes included ---------- */
 function saveLocal(){
@@ -2561,7 +2593,7 @@ listen('tauri://drag-drop',async e=>{for(const p of(e.payload&&e.payload.paths)|
 listen('close-requested',()=>{saveLocal();invoke('quit_now').catch(()=>{})});
 /* ---------- updates: the app checks GitHub Releases, quietly, at start and every 6 hours ---------- */
 let VER='',UPD={busy:false,skip:LS.get('susd.skipver','')};
-invoke('app_version').then(v=>{VER=v;$('#verNote').textContent=macify('sus '+v+' \u00b7 Ctrl+Shift+U')}).catch(()=>{});
+invoke('app_version').then(v=>{VER=v;$('#verNote').textContent='sus '+v}).catch(()=>{});
 async function checkUpdate(manual){
   if(UPD.busy)return;UPD.busy=true;if(manual)toast('Checking for updates\u2026');
   try{const u=await invoke('check_update');
