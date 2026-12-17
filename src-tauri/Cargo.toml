@@ -1,6 +1,6 @@
 [package]
 name = "sus"
-version = "0.5.0"
+version = "0.5.1"
 description = "sus — a distraction-free writing app with terminals"
 edition = "2021"
 

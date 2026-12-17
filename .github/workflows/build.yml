@@ -47,9 +47,14 @@ jobs:
         run: |
           tag=${{ steps.ver.outputs.tag }}
           [ -f RELEASE_NOTES.md ] || echo "sus $tag" > RELEASE_NOTES.md
-          # a draft left by a failed run is reused
-          [ "${{ steps.ver.outputs.draft }}" = "true" ] || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "sus $tag" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name==\"$tag\") | .id" | head -1)
+          # reuse a draft left by a failed run, otherwise create one; take the id straight from the API
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.draft and .tag_name==\"$tag\") | .id" | head -1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+                 -f name="sus $tag" -F draft=true -F body=@RELEASE_NOTES.md --jq .id)
+          fi
+          if [ -z "$id" ]; then echo "::error::Couldn't create the draft release"; exit 1; fi
+          echo "Draft release id: $id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -133,7 +138,18 @@ jobs:
     if: ${{ needs.prep.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     steps:
+      # never publish a release the apps can't update from
+      - name: Check every file is there
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          names=$(gh api "repos/$GITHUB_REPOSITORY/releases/${{ needs.prep.outputs.id }}" --jq '.assets[].name')
+          echo "$names"
+          for want in 'latest\.json$' 'setup\.exe$' '\.dmg$' '\.app\.tar\.gz$'; do
+            echo "$names" | grep -Eq "$want" || { echo "::error::Release is missing a file matching $want, so it stays a draft"; exit 1; }
+          done
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ needs.prep.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.prep.outputs.id }}" -F draft=false -f make_latest=true --jq .html_url

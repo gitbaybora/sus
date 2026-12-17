@@ -1,4 +1,4 @@
-Formatting, and a tidier sus.
+Formatting, and a tidier sus. (0.5.0 went out without its files; this is the same release, done properly.)
 
 - Styled Markdown as you write: bigger headings, real bold and italic, lists, quotes, strikethrough, code and links. Files stay plain text.
 - Markers (the ** and # around formatting) can be shown, faded or hidden completely. Ctrl Shift M switches.
