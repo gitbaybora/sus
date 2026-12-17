@@ -714,6 +714,7 @@ const MDSTYLE=CML.HighlightStyle.define([
 const mdLang=()=>[CM.markdown({base:CM.markdownLanguage,codeLanguages:[],addKeymap:true}),CML.syntaxHighlighting(MDSTYLE)];
 const LANGS=new Set(),ROS=new Map();
 /* hidden markers: **, #, >, ` and link brackets disappear, bullets become •, except on the line(s) the cursor is on */
+const INLINE_PARENTS=new Set(['Emphasis','StrongEmphasis','InlineCode','Strikethrough','Link']);
 const HIDEABLE=new Set(['HeaderMark','EmphasisMark','CodeMark','StrikethroughMark','LinkMark','URL','QuoteMark','ListMark']);
 class BulletW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-bullet';s.textContent='\u2022 ';return s}ignoreEvent(){return false}}
 class RuleW extends CMV.WidgetType{eq(){return true}toDOM(){const s=document.createElement('span');s.className='md-rule';return s}}
@@ -726,8 +727,10 @@ function hiddenMarks(v){
     if(name==='HorizontalRule'){const ln=doc.lineAt(nd.from);if(!live.has(ln.number))out.push(CMV.Decoration.replace({widget:new RuleW()}).range(nd.from,nd.to));return false}
     if(name==='Blockquote'){for(let n=doc.lineAt(nd.from).number;n<=doc.lineAt(nd.to).number;n++){const ln=doc.line(n);out.push(CMV.Decoration.line({class:'md-qline'}).range(ln.from))}return}
     if(!HIDEABLE.has(name))return;
-    const ln=doc.lineAt(nd.from);if(live.has(ln.number))return;
-    const par=nd.node.parent&&nd.node.parent.name;let a=nd.from,e=nd.to;
+    const pn=nd.node.parent,par=pn&&pn.name;let a=nd.from,e=nd.to;
+    /* inline formatting reveals only while the cursor is in or touching it; headings, quotes and bullets reveal on their line */
+    if(INLINE_PARENTS.has(par)){if(st.selection.ranges.some(r=>r.from<=pn.to&&r.to>=pn.from))return}
+    else if(live.has(doc.lineAt(nd.from).number))return;
     if(name==='URL'&&par!=='Link')return;
     if(name==='LinkMark'&&par!=='Link')return;
     if(name==='ListMark'){if(/\d/.test(doc.sliceString(a,e)))return;if(doc.sliceString(e,e+1)===' ')e++;out.push(CMV.Decoration.replace({widget:new BulletW()}).range(a,e));return}
