@@ -561,16 +561,25 @@ body.termon #terms{display:block}
 #bar>button:not(#bDocs):not(#bAdd){margin:0 1px}
 /* menu sections: one rhythm for every section, a hairline between them, small caps labels */
 #drawer{padding-top:6px}
-#drawer .msec{display:flex;flex-direction:column;gap:2px;padding:14px 0 12px;border-top:1px solid var(--line)}
-#drawer .msec:first-child{border-top:0;padding-top:8px}
-#drawer .msec h2{font:600 11px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 12px 8px;padding:0}
-#drawer .msec h2::before{content:none}
+.pop .msec{display:flex;flex-direction:column;gap:2px;padding:14px 0 12px;border-top:1px solid var(--line)}
+.pop .msec:first-child{border-top:0;padding-top:8px}
+#pTheme .quick{margin:2px 0 12px}
+#pTheme .quick+.msec{border-top:1px solid var(--line)}
+#pTheme .msec h2{margin:0 2px 10px}
+#pTheme .msec>.seg{margin:2px 0 4px}
+#pTheme .msec #themes{margin-bottom:6px}
+#pTheme .msec .note{margin:2px 2px 0}
+.pop .row:has(small.note){padding-top:6px;padding-bottom:6px}.pop .row>span{min-width:0;flex:1}.pop .row .seg.sm{flex:none}
+.pop .row small.note{font-size:12px;line-height:1.35;color:var(--muted)}
+#pTheme .mi{padding-left:2px;padding-right:2px}
+.pop .msec h2{font:600 11px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 12px 8px;padding:0}
+.pop .msec h2::before{content:none}
 #drawer #outline,#drawer #list,#drawer #recent{margin:0}
 #drawer .ol{padding:6px 12px;min-height:38px;border-radius:9px}
 #drawer #list .open,#drawer #recent .open{padding:7px 12px}
 #drawer .note{margin:0 12px}
-[data-fx=crt] #drawer .msec h2{font:400 17px/1.1 var(--ui);letter-spacing:.06em;color:var(--ink)}
-[data-fx=crt] #drawer .msec h2::before{content:"\2550\2550 "}
+[data-fx=crt] .pop .msec h2{font:400 17px/1.1 var(--ui);letter-spacing:.06em;color:var(--ink)}
+[data-fx=crt] .pop .msec h2::before{content:"\2550\2550 "}
 .mi{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:9px 12px;border-radius:9px;font-size:14.5px;min-height:38px;color:var(--ink)}
 .mi:hover,.mi:focus-visible{background:var(--bg)}
 .mi kbd{font:12px var(--ui);color:var(--muted);background:none;border:0;padding:0;box-shadow:none}
@@ -670,35 +679,43 @@ body.termon .fileonly{opacity:.4;pointer-events:none}
 <section id="pTheme" class="pop" aria-label="Appearance">
   <div class="quick"><div class="stp"><button id="qPrev" aria-label="Previous theme" title="Previous theme (Ctrl+Alt+←)">‹</button><b id="qName"></b><button id="qNext" aria-label="Next theme" title="Next theme (Ctrl+Alt+→)">›</button></div>
     <div class="stp sz"><button id="qSm" aria-label="Smaller text" title="Smaller text (Ctrl+−)">A−</button><b id="qSize"></b><button id="qLg" aria-label="Bigger text" title="Bigger text (Ctrl+=)">A+</button></div></div>
-  <h2>Theme</h2>
-  <div id="tgroups" role="tablist" aria-label="Theme groups"></div>
-  <div id="themes"></div>
-  <div class="row"><span id="lPlain">Text only <small class="note" id="plainNote" style="display:block;margin:2px 0 0">Just this theme’s lettering and background. Ctrl+Alt+T</small></span><button class="tg" id="tPlain" aria-labelledby="lPlain"></button></div>
-  <h2>Page</h2>
-  <div class="row"><label for="rSize">Text size</label><input id="rSize" type="range" min="12" max="64" step="1"></div>
-  <div class="row"><label for="rM">Line length</label><input id="rM" type="range" min="44" max="90" step="2"></div>
-  <div class="row"><span>Alignment</span><div class="seg sm" id="aSeg"><button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button><button data-a="justify">Justify</button></div></div>
-  <div class="row"><label for="rLh">Line spacing</label><input id="rLh" type="range" min="1.4" max="2.1" step="0.05"></div>
-  <h2>Reader</h2>
-  <div class="seg" id="rMode"><button data-m="type">Type out</button><button data-m="rapid">Rapid</button><button data-m="aloud">Aloud</button></div>
-  <div class="row" data-for="type"><label for="rRs">Typing speed</label><input id="rRs" type="range" min="4" max="60" step="1"></div>
-  <div class="row" data-for="rapid"><label for="rWpm">Words a minute</label><input id="rWpm" type="range" min="150" max="900" step="25"></div>
-  <div class="row" data-for="aloud"><label for="rAr">Speaking pace</label><input id="rAr" type="range" min="0.7" max="1.5" step="0.05"></div>
-  <div class="row" data-for="aloud"><label for="sVoice">Voice</label><select id="sVoice"><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
-  <p class="note" id="rsNote"></p>
-  <h2>Focus</h2>
-  <div class="row"><span id="lMd">Styled Markdown <small class="note" style="display:block;margin:2px 0 0">Headings, **bold**, *italic*, lists and quotes look the part. Ctrl+Alt+F</small></span><button class="tg" id="tMd" aria-labelledby="lMd"></button></div>
-  <div class="row"><span>Markers <small class="note" style="display:block;margin:2px 0 0">The ** # > around formatting. Ctrl+Shift+M</small></span><div class="seg sm" id="mkSeg"><button data-mk="show">Show</button><button data-mk="fade">Fade</button><button data-mk="hide">Hide</button></div></div>
-  <div class="row"><span id="lTw">Keep the line I'm on centred</span><button class="tg" id="tTw" aria-labelledby="lTw"></button></div>
-  <div class="row"><span id="lFade">Hide controls while I type</span><button class="tg" id="tFade" aria-labelledby="lFade"></button></div>
-  <div class="row"><label for="nGoal">Daily word goal</label><input id="nGoal" type="number" min="0" step="50" inputmode="numeric"></div>
-  <h2>Feel</h2>
-  <div class="row fxrow"><label for="rFx">Screen effects</label><input id="rFx" type="range" min="0" max="1" step="0.05"></div>
-  <div class="row fxrow"><span id="lBoot">Start-up screen</span><button class="tg" id="tBoot" aria-labelledby="lBoot"></button></div>
-  <div class="row"><span id="lSnd">Key sounds</span><button class="tg" id="tSnd" aria-labelledby="lSnd"></button></div>
-  <div class="row" id="ambRow"><span id="lAmb">Ambience</span><button class="tg" id="tAmb" aria-labelledby="lAmb"></button></div>
-  <h2>Shortcuts</h2>
-  <button class="btn" id="aKeys">All keyboard shortcuts<small>F1, from anywhere</small></button>
+  <div class="msec"><h2>Theme</h2>
+    <div id="tgroups" role="tablist" aria-label="Theme groups"></div>
+    <div id="themes"></div>
+    <div class="row"><span id="lPlain">Text only <small class="note" id="plainNote" style="display:block;margin:2px 0 0">Just this theme’s lettering and background. Ctrl+Alt+T</small></span><button class="tg" id="tPlain" aria-labelledby="lPlain"></button></div>
+  </div>
+  <div class="msec"><h2>Page</h2>
+    <div class="row"><label for="rSize">Text size</label><input id="rSize" type="range" min="12" max="64" step="1"></div>
+    <div class="row"><label for="rM">Line length</label><input id="rM" type="range" min="44" max="90" step="2"></div>
+    <div class="row"><label for="rLh">Line spacing</label><input id="rLh" type="range" min="1.4" max="2.1" step="0.05"></div>
+    <div class="row"><span>Alignment</span><div class="seg sm" id="aSeg"><button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button><button data-a="justify">Justify</button></div></div>
+  </div>
+  <div class="msec"><h2>Formatting</h2>
+    <div class="row"><span id="lMd">Styled Markdown <small class="note" style="display:block;margin:2px 0 0">Headings, bold, italic, lists and quotes look the part. Ctrl+Alt+F</small></span><button class="tg" id="tMd" aria-labelledby="lMd"></button></div>
+    <div class="row"><span>Markers <small class="note" style="display:block;margin:2px 0 0">The symbols around formatting, like ** and #. Ctrl+Shift+M</small></span><div class="seg sm" id="mkSeg"><button data-mk="show">Show</button><button data-mk="fade">Fade</button><button data-mk="hide">Hide</button></div></div>
+  </div>
+  <div class="msec"><h2>Focus</h2>
+    <div class="row"><span id="lTw">Keep the line I'm on centred</span><button class="tg" id="tTw" aria-labelledby="lTw"></button></div>
+    <div class="row"><span id="lFade">Hide controls while I type</span><button class="tg" id="tFade" aria-labelledby="lFade"></button></div>
+    <div class="row"><label for="nGoal">Daily word goal</label><input id="nGoal" type="number" min="0" step="50" inputmode="numeric"></div>
+  </div>
+  <div class="msec"><h2>Reader</h2>
+    <div class="seg" id="rMode"><button data-m="type">Type out</button><button data-m="rapid">Rapid</button><button data-m="aloud">Aloud</button></div>
+    <div class="row" data-for="type"><label for="rRs">Typing speed</label><input id="rRs" type="range" min="4" max="60" step="1"></div>
+    <div class="row" data-for="rapid"><label for="rWpm">Words a minute</label><input id="rWpm" type="range" min="150" max="900" step="25"></div>
+    <div class="row" data-for="aloud"><label for="rAr">Speaking pace</label><input id="rAr" type="range" min="0.7" max="1.5" step="0.05"></div>
+    <div class="row" data-for="aloud"><label for="sVoice">Voice</label><select id="sVoice"><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
+    <p class="note" id="rsNote"></p>
+  </div>
+  <div class="msec"><h2>Feel</h2>
+    <div class="row fxrow"><label for="rFx">Screen effects</label><input id="rFx" type="range" min="0" max="1" step="0.05"></div>
+    <div class="row fxrow"><span id="lBoot">Start-up screen</span><button class="tg" id="tBoot" aria-labelledby="lBoot"></button></div>
+    <div class="row"><span id="lSnd">Key sounds</span><button class="tg" id="tSnd" aria-labelledby="lSnd"></button></div>
+    <div class="row" id="ambRow"><span id="lAmb">Ambience</span><button class="tg" id="tAmb" aria-labelledby="lAmb"></button></div>
+  </div>
+  <div class="msec"><h2>Help</h2>
+    <button class="mi" id="aKeys">Keyboard shortcuts<kbd>F1</kbd></button>
+  </div>
 </section>
 
 <section id="pKeys" class="pop" aria-label="Keyboard shortcuts"><h2>Keyboard shortcuts</h2><input id="kq" placeholder="Search shortcuts" aria-label="Search shortcuts" spellcheck="false"><div id="keyList"></div></section>
