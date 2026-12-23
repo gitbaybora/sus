@@ -381,6 +381,11 @@ fn mac_menu<R: tauri::Runtime>(app: &AppHandle<R>) -> tauri::Result<tauri::menu:
 }
 
 fn main() {
+    // Linux (incl. Steam Deck): WebKitGTK's DMA-BUF renderer shows a blank window on some GPUs and drivers
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
     let builder = builder.menu(|app| mac_menu(app)).on_menu_event(|app, ev| {

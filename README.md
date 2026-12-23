@@ -1,6 +1,6 @@
 # sus
 
-A distraction-free writing app with analog themes, for Windows and Mac, with tabs for files and terminals.
+A distraction-free writing app with analog themes, for Windows, Mac and Linux (including Steam Deck), with tabs for files and terminals.
 
 ![Writing in the Paper theme](docs/screenshots/01-paper.png)
 
@@ -40,6 +40,10 @@ Download from the latest [release](https://github.com/gitbaybora/sus/releases/la
 **Windows:** run `sus_x.y.z_x64-setup.exe`. Windows may warn that the app is unrecognised (it isn't code-signed with a Microsoft certificate): choose **More info → Run anyway**.
 
 **Mac (Apple silicon and Intel):** open `sus_x.y.z_universal.dmg` and drag sus into Applications. The app isn't notarised by Apple, so the first time you open it macOS will refuse. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to sus. (Or in Terminal: `xattr -cr /Applications/sus.app`.) You only need to do this once.
+
+**Linux:** download `sus_x.y.z_amd64.AppImage`, make it executable (`chmod +x sus_*.AppImage`, or right-click → Properties → Permissions → "Allow executing file as program") and run it. Debian and Ubuntu users can install the `.deb` instead.
+
+**Steam Deck:** switch to Desktop Mode, download the AppImage with the browser and move it somewhere permanent, such as `~/Applications`. Right-click it → Properties → Permissions → tick **Is executable**, then double-click to run. To launch it from Gaming Mode, right-click the AppImage → **Add to Steam**. Writing is far nicer in Desktop Mode with a keyboard attached; in Gaming Mode, Steam + X brings up the on-screen keyboard.
 
 After that, sus updates itself. It checks for a new release when it starts and every few hours, and asks before installing. You can also check from the menu (**Check for updates**, Ctrl Shift U, or ⌘⇧U on a Mac).
 
